@@ -1,0 +1,75 @@
+# KitBot 2026 · FRC 12363 LEOMOTIVE
+
+> 中文 | [English](README.en.md)
+
+基于 WPILib 2026 的 KitBot 机器人项目：差速底盘 + 吸球/送球/射球机构，使用 Xbox 手柄操控。
+
+## 功能
+
+- **差速底盘**：左右 TalonFX 速度闭环，最大线速度 3 m/s、最大转向 1 rot/s；摇杆输入经 SlewRateLimiter 平滑
+- **吸球**：按住 LT，吸球辊向内、送球轮反向转动
+- **吐球**：按住 LB，吸球辊与送球轮反向吐出
+- **射球**：按住 RT，吸球辊与飞轮启动（目标 50 rot/s）；飞轮进入 ±3 rot/s 容差后才开始送球
+- **刹车**：按住 A，左右驱动进入 StaticBrake
+
+## 控制映射
+
+手柄为 Xbox 布局，端口 0。
+
+| 输入 | 动作 |
+| --- | --- |
+| 左摇杆 Y 轴 | 前进 / 后退 |
+| 右摇杆 X 轴 | 左转 / 右转 |
+| RT（> 0.1） | 射球（吸球 + 飞轮，到速后送球） |
+| LT（> 0.1，且 RT 未按下） | 吸球 |
+| LB | 吐球 |
+| A | 刹车 |
+
+## CAN 映射
+
+| CAN ID | 设备 | 用途 |
+| --- | --- | --- |
+| 0 | TalonFX | 左驱动 |
+| 1 | TalonFX | 右驱动 |
+| 2 | TalonFX | 吸球辊 |
+| 3 | TalonFX | 送球轮 |
+| 4 | TalonFX | 射球飞轮 |
+
+## 关键参数
+
+| 参数 | 值 |
+| --- | --- |
+| 轮距 | 66.4 cm |
+| 轮半径 | 7.5 cm |
+| 驱动齿轮比 | 74:8 |
+| 射球齿轮比 | 35:20 |
+| 最大线速度 | 3 m/s |
+| 最大角速度 | 1 rot/s |
+| 飞轮目标转速 | 50 rot/s（容差 ±3 rot/s） |
+
+## 构建与运行
+
+需要 WPILib 2026（自带 JDK 17）。
+
+```bash
+./gradlew build        # 编译并运行测试
+./gradlew simulateJava # 桌面仿真
+./gradlew deploy       # 部署到 roboRIO（队号 12363）
+```
+
+## 项目结构
+
+```
+src/main/java/frc/robot/
+├── Main.java            # 程序入口
+├── Robot.java           # TimedRobot，驱动 CommandScheduler
+├── RobotContainer.java  # 子系统与手柄绑定
+└── subsystems/
+    ├── Drivetrain.java  # 差速底盘
+    └── Scorer.java      # 吸球 / 送球 / 射球
+```
+
+## 许可与致谢
+
+- 机器人框架基于 [WPILib](https://wpilib.org/)（BSD-3-Clause，见 [WPILib-License.md](WPILib-License.md)）
+- KitBot 机构设计来自 FIRST
