@@ -388,3 +388,8 @@ compile_commands.json
 
 # End entries from WPI Lib team
 
+# === Private AI collaboration files (never commit) ===
+AGENTS.md
+CLAUDE.md
+.claude/
+engineering-log/
