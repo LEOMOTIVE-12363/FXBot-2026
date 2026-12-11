@@ -1,8 +1,10 @@
-# KitBot 2026 · FRC 12363 LEOMOTIVE
+# FXBot 2026 · FRC 12363 LEOMOTIVE
 
 > 中文 | [English](README.en.md)
 
-基于 WPILib 2026 的 KitBot 机器人项目：差速底盘 + 吸球/送球/射球机构，使用 Xbox 手柄操控。
+FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基于 WPILib 2026：差速底盘 + 吸球/送球/射球机构，使用 Xbox 手柄操控。
+
+**机械设计 CAD**：[在 Onshape 中查看](https://cad.onshape.com/documents/bd5f2cc53581d5e8346058a0/w/76e968024303d50f88e41322/e/9c4f1781ea0f116bea197ff7)
 
 ## 功能
 
@@ -93,4 +95,4 @@ src/main/java/frc/robot/
 ## 许可与致谢
 
 - 机器人框架基于 [WPILib](https://wpilib.org/)（BSD-3-Clause，见 [WPILib-License.md](WPILib-License.md)）
-- KitBot 机构设计来自 FIRST
+- FXBot 整机与机构设计由 FRC 12363 LEOMOTIVE 自主完成
