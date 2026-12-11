@@ -11,6 +11,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.networktables.NetworkTableEntry;
+import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.ScorerConstants;
@@ -19,6 +21,10 @@ public class Scorer extends SubsystemBase {
     private final TalonFX intakeMotor = new TalonFX(ScorerConstants.kIntakeMotorCanId);
     private final TalonFX feederMotor = new TalonFX(ScorerConstants.kFeederMotorCanId);
     private final TalonFX shooterMotor = new TalonFX(ScorerConstants.kShooterMotorCanId);
+    private final NetworkTableEntry shooterTargetSpeedEntry = NetworkTableInstance.getDefault()
+            .getEntry("/SmartDashboard/" + ScorerConstants.kShooterTargetSpeedKey);
+    private final NetworkTableEntry antiJamEnabledEntry = NetworkTableInstance.getDefault()
+            .getEntry("/SmartDashboard/" + ScorerConstants.kAntiJamEnabledKey);
 
     private final VoltageOut intakeRequest = new VoltageOut(Units.Volts.of(0));
     private final VoltageOut feederRequest = new VoltageOut(Units.Volts.of(0));
@@ -26,9 +32,10 @@ public class Scorer extends SubsystemBase {
             new VelocityVoltage(Units.RotationsPerSecond.of(ScorerConstants.kDefaultShooterTargetSpeedRps));
 
     public Scorer() {
-        SmartDashboard.putNumber(
-                ScorerConstants.kShooterTargetSpeedKey,
-                ScorerConstants.kDefaultShooterTargetSpeedRps);
+        shooterTargetSpeedEntry.setDefaultDouble(ScorerConstants.kDefaultShooterTargetSpeedRps);
+        shooterTargetSpeedEntry.setPersistent();
+        antiJamEnabledEntry.setDefaultBoolean(ScorerConstants.kDefaultAntiJamEnabled);
+        antiJamEnabledEntry.setPersistent();
 
         intakeMotor.getConfigurator().apply(
                 new MotorOutputConfigs()
@@ -56,12 +63,11 @@ public class Scorer extends SubsystemBase {
 
     @Override
     public void periodic() {
-        double requestedSpeed = SmartDashboard.getNumber(
-                ScorerConstants.kShooterTargetSpeedKey,
+        double requestedSpeed = shooterTargetSpeedEntry.getDouble(
                 ScorerConstants.kDefaultShooterTargetSpeedRps);
         double targetSpeed = sanitizeShooterTargetSpeed(requestedSpeed);
         if (Double.compare(requestedSpeed, targetSpeed) != 0) {
-            SmartDashboard.putNumber(ScorerConstants.kShooterTargetSpeedKey, targetSpeed);
+            shooterTargetSpeedEntry.setDouble(targetSpeed);
         }
         SmartDashboard.putNumber(
                 ScorerConstants.kShooterCurrentSpeedKey,
@@ -79,10 +85,13 @@ public class Scorer extends SubsystemBase {
     }
 
     public AngularVelocity getShooterTargetVelocity() {
-        double requestedSpeed = SmartDashboard.getNumber(
-                ScorerConstants.kShooterTargetSpeedKey,
+        double requestedSpeed = shooterTargetSpeedEntry.getDouble(
                 ScorerConstants.kDefaultShooterTargetSpeedRps);
         return Units.RotationsPerSecond.of(sanitizeShooterTargetSpeed(requestedSpeed));
+    }
+
+    public boolean isAntiJamEnabled() {
+        return antiJamEnabledEntry.getBoolean(ScorerConstants.kDefaultAntiJamEnabled);
     }
 
     public boolean isShooterAtVelocity(AngularVelocity targetVelocity) {

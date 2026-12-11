@@ -7,6 +7,7 @@ import frc.robot.subsystems.Scorer;
 
 public class ShootCommand extends Command {
     private final Scorer scorer;
+    private boolean hasReachedShooterVelocity;
 
     public ShootCommand(Scorer scorer) {
         this.scorer = scorer;
@@ -14,13 +15,28 @@ public class ShootCommand extends Command {
     }
 
     @Override
+    public void initialize() {
+        hasReachedShooterVelocity = false;
+    }
+
+    @Override
     public void execute() {
         AngularVelocity targetVelocity = scorer.getShooterTargetVelocity();
-        scorer.setIntakeVoltage(ScorerConstants.kIntakeVoltage);
+        boolean shooterAtVelocity = scorer.isShooterAtVelocity(targetVelocity);
         scorer.setShooterVelocity(targetVelocity);
-        if (scorer.isShooterAtVelocity(targetVelocity)) {
+        if (shooterAtVelocity) {
+            hasReachedShooterVelocity = true;
+            scorer.setIntakeVoltage(ScorerConstants.kIntakeVoltage);
             scorer.setFeederVoltage(ScorerConstants.kFeederForwardVoltage);
+        } else if (scorer.isAntiJamEnabled()) {
+            scorer.stopIntake();
+            if (hasReachedShooterVelocity) {
+                scorer.stopFeeder();
+            } else {
+                scorer.setFeederVoltage(ScorerConstants.kFeederReverseVoltage);
+            }
         } else {
+            scorer.setIntakeVoltage(ScorerConstants.kIntakeVoltage);
             scorer.stopFeeder();
         }
     }
