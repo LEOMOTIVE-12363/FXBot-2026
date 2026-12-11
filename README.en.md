@@ -9,7 +9,7 @@ A WPILib 2026 KitBot project: a differential drivetrain with intake, feeder, and
 - **Differential drivetrain**: closed-loop velocity control on left/right TalonFX motors, 3 m/s max linear speed and 1 rot/s max rotation; joystick inputs are smoothed with SlewRateLimiters
 - **Intake**: hold LT to run the intake roller inward and the feeder in reverse
 - **Outtake**: hold LB to reverse the intake roller and feeder
-- **Shooting**: hold RT to start the intake roller and flywheel (50 rot/s target); the feeder only runs once the flywheel is within ±3 rot/s of the target
+- **Shooting**: hold RT to start the intake roller and flywheel (45 rot/s default target, adjustable from 0–45 rot/s in Elastic); the feeder only runs once the flywheel is within ±3 rot/s of the target
 - **Brake**: hold A to put both drive motors into StaticBrake
 
 ## Controls
@@ -45,7 +45,19 @@ Xbox controller layout, port 0.
 | Shooter gear ratio | 35:20 |
 | Max linear speed | 3 m/s |
 | Max angular speed | 1 rot/s |
-| Flywheel target | 50 rot/s (tolerance ±3 rot/s) |
+| Flywheel target | 45 rot/s default; adjustable from 0–45 rot/s in Elastic (tolerance ±3 rot/s) |
+
+## Elastic Shooter Speed Control
+
+The layout is `src/main/deploy/elastic-layout-1211.json`. Open it in Elastic with **File → Open Layout**. The robot also serves its deploy directory on port 5800, so a connected Elastic instance can use **File → Load Layout From Robot → elastic-layout-1211**.
+
+On the **Scorer** tab:
+
+- **Target Speed Slider**: a 0–45 rot/s slider with 5 rot/s steps; the new target applies when the slider is released.
+- **Target Speed Exact**: enter an exact target and press Enter or click Submit. The robot clamps input to 0–45 rot/s and resets non-finite values to the 45 rot/s default.
+- **Current Speed**: read-only flywheel speed.
+
+The NetworkTables keys are `/SmartDashboard/Scorer/Target Speed (RPS)` and `/SmartDashboard/Scorer/Current Speed (RPS)`. The target is not persistent; it resets to 45 rot/s when the robot program restarts.
 
 ## Build and Run
 

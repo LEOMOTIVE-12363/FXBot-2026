@@ -9,7 +9,7 @@
 - **差速底盘**：左右 TalonFX 速度闭环，最大线速度 3 m/s、最大转向 1 rot/s；摇杆输入经 SlewRateLimiter 平滑
 - **吸球**：按住 LT，吸球辊向内、送球轮反向转动
 - **吐球**：按住 LB，吸球辊与送球轮反向吐出
-- **射球**：按住 RT，吸球辊与飞轮启动（目标 50 rot/s）；飞轮进入 ±3 rot/s 容差后才开始送球
+- **射球**：按住 RT，吸球辊与飞轮启动（目标默认 45 rot/s，可通过 Elastic 调整 0–45 rot/s）；飞轮进入 ±3 rot/s 容差后才开始送球
 - **刹车**：按住 A，左右驱动进入 StaticBrake
 
 ## 控制映射
@@ -45,7 +45,19 @@
 | 射球齿轮比 | 35:20 |
 | 最大线速度 | 3 m/s |
 | 最大角速度 | 1 rot/s |
-| 飞轮目标转速 | 50 rot/s（容差 ±3 rot/s） |
+| 飞轮目标转速 | 默认 45 rot/s；Elastic 可调 0–45 rot/s（容差 ±3 rot/s） |
+
+## Elastic 射球调速
+
+布局文件为 `src/main/deploy/elastic-layout-1211.json`。在 Elastic 中选择 **File → Open Layout** 打开该文件；机器人程序也通过 5800 端口提供部署目录，可在连接机器人后选择 **File → Load Layout From Robot → elastic-layout-1211**。
+
+在 **Scorer** 页签中：
+
+- **Target Speed Slider**：0–45 rot/s 滑条，步进 5 rot/s，松开滑条后生效。
+- **Target Speed Exact**：输入精确目标值并回车或点击提交；机器人会将输入限制到 0–45 rot/s，非有限数值恢复为默认值 45 rot/s。
+- **Current Speed**：飞轮当前转速，只读。
+
+对应的 NetworkTables 键为 `/SmartDashboard/Scorer/Target Speed (RPS)` 和 `/SmartDashboard/Scorer/Current Speed (RPS)`。目标值不会持久化，机器人程序重启后恢复为 45 rot/s。
 
 ## 构建与运行
 
