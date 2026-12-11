@@ -9,7 +9,7 @@
 - **差速底盘**：左右 TalonFX 速度闭环，最大线速度 3 m/s、最大转向 1 rot/s；摇杆输入经 SlewRateLimiter 平滑
 - **吸球**：按住 LT，吸球辊向内、送球轮反向转动
 - **吐球**：按住 LB，吸球辊与送球轮反向吐出
-- **射球**：按住 RT，吸球辊与飞轮启动（目标默认 45 rot/s，可通过 Elastic 调整 0–45 rot/s）；飞轮进入 ±3 rot/s 容差后才开始送球
+- **射球**：按住 RT，吸球辊与飞轮启动（目标默认 30 rot/s，可通过 Elastic 调整 0–45 rot/s）；飞轮进入 ±3 rot/s 容差后才开始送球
 - **刹车**：按住 A，左右驱动进入 StaticBrake
 
 ## 控制映射
@@ -45,7 +45,7 @@
 | 射球齿轮比 | 35:20 |
 | 最大线速度 | 3 m/s |
 | 最大角速度 | 1 rot/s |
-| 飞轮目标转速 | 默认 45 rot/s；Elastic 可调 0–45 rot/s（容差 ±3 rot/s） |
+| 飞轮目标转速 | 默认 30 rot/s；Elastic 可调 0–45 rot/s（容差 ±3 rot/s） |
 
 ## Elastic 射球设置
 
@@ -54,11 +54,11 @@
 在 **Scorer** 页签中：
 
 - **Target Speed Slider**：0–45 rot/s 滑条，步进 5 rot/s，松开滑条后生效。
-- **Target Speed Exact**：输入精确目标值并回车或点击提交；机器人会将输入限制到 0–45 rot/s，非有限数值恢复为默认值 45 rot/s。
+- **Target Speed Exact**：输入精确目标值并回车或点击提交；机器人会将输入限制到 0–45 rot/s，非有限数值恢复为默认值 30 rot/s。
 - **Current Speed**：飞轮当前转速，只读。
 - **Anti-Jam Enabled**：防卡开关，首次运行时默认关闭。开启后，射球首次到速前暂停吸球并反向送球；到速后恢复正常射球。之后若飞轮掉速，则停止吸球和送球，不会持续定时正反转。
 
-NetworkTables 键为 `/SmartDashboard/Scorer/Target Speed (RPS)`、`/SmartDashboard/Scorer/Current Speed (RPS)` 和 `/SmartDashboard/Scorer/Anti-Jam Enabled`。目标速度与防卡开关都通过 NetworkTables 持久化，机器人程序或 roboRIO 重启后恢复上次设置；没有持久化记录时才使用 45 rot/s 和关闭防卡的默认值。
+NetworkTables 键为 `/SmartDashboard/Scorer/Target Speed (RPS)`、`/SmartDashboard/Scorer/Current Speed (RPS)` 和 `/SmartDashboard/Scorer/Anti-Jam Enabled`。目标速度与防卡开关都通过 NetworkTables 持久化，机器人程序或 roboRIO 重启后恢复上次设置；没有持久化记录时才使用 30 rot/s 和关闭防卡的默认值。
 
 ## 构建与运行
 
