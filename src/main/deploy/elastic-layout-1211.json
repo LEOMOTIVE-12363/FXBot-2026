@@ -1,0 +1,59 @@
+{
+  "version": 1.0,
+  "grid_size": 128,
+  "tabs": [
+    {
+      "name": "Scorer",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
+            "title": "Target Speed Slider (RPS)",
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 256,
+            "type": "Number Slider",
+            "properties": {
+              "topic": "/SmartDashboard/Scorer/Target Speed (RPS)",
+              "period": 0.1,
+              "data_type": "double",
+              "min_value": 0,
+              "max_value": 45,
+              "divisions": 10,
+              "update_continuously": false
+            }
+          },
+          {
+            "title": "Current Speed (RPS)",
+            "x": 1024,
+            "y": 0,
+            "width": 512,
+            "height": 128,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Scorer/Current Speed (RPS)",
+              "period": 0.1,
+              "data_type": "double",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Target Speed Exact (0-45 RPS)",
+            "x": 1024,
+            "y": 128,
+            "width": 512,
+            "height": 128,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Scorer/Target Speed (RPS)",
+              "period": 0.1,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
