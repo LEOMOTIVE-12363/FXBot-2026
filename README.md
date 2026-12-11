@@ -22,7 +22,7 @@
 | 右摇杆 X 轴 | 左转 / 右转 |
 | RT（> 0.1） | 射球（吸球 + 飞轮，到速后送球） |
 | LT（> 0.1，且 RT 未按下） | 吸球 |
-| LB | 吐球 |
+| LB（且 RT 未按下） | 吐球 |
 | A | 刹车 |
 
 ## CAN 映射
@@ -56,6 +56,7 @@
 - **Target Speed Slider**：0–45 rot/s 滑条，步进 5 rot/s，松开滑条后生效。
 - **Target Speed Exact**：输入精确目标值并回车或点击提交；机器人会将输入限制到 0–45 rot/s，非有限数值恢复为默认值 30 rot/s。
 - **Current Speed**：飞轮当前转速，只读。
+- **零目标保护**：目标为 0 rot/s 时，射球命令停止吸球和送球；正目标下，飞轮必须实际正向转动并进入容差才会开始送球。
 - **Anti-Jam Enabled**：防卡开关，首次运行时默认关闭。开启后，射球首次到速前暂停吸球并反向送球；到速后恢复正常射球。之后若飞轮掉速，则停止吸球和送球，不会持续定时正反转。
 
 NetworkTables 键为 `/SmartDashboard/Scorer/Target Speed (RPS)`、`/SmartDashboard/Scorer/Current Speed (RPS)` 和 `/SmartDashboard/Scorer/Anti-Jam Enabled`。目标速度与防卡开关都通过 NetworkTables 持久化，机器人程序或 roboRIO 重启后恢复上次设置；没有持久化记录时才使用 30 rot/s 和关闭防卡的默认值。
