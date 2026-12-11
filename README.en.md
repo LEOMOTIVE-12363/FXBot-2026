@@ -9,7 +9,7 @@ A WPILib 2026 KitBot project: a differential drivetrain with intake, feeder, and
 - **Differential drivetrain**: closed-loop velocity control on left/right TalonFX motors, 3 m/s max linear speed and 1 rot/s max rotation; joystick inputs are smoothed with SlewRateLimiters
 - **Intake**: hold LT to run the intake roller inward and the feeder in reverse
 - **Outtake**: hold LB to reverse the intake roller and feeder
-- **Shooting**: hold RT to start the intake roller and flywheel (45 rot/s default target, adjustable from 0–45 rot/s in Elastic); the feeder only runs once the flywheel is within ±3 rot/s of the target
+- **Shooting**: hold RT to start the intake roller and flywheel (30 rot/s default target, adjustable from 0–45 rot/s in Elastic); the feeder only runs once the flywheel is within ±3 rot/s of the target
 - **Brake**: hold A to put both drive motors into StaticBrake
 
 ## Controls
@@ -45,7 +45,7 @@ Xbox controller layout, port 0.
 | Shooter gear ratio | 35:20 |
 | Max linear speed | 3 m/s |
 | Max angular speed | 1 rot/s |
-| Flywheel target | 45 rot/s default; adjustable from 0–45 rot/s in Elastic (tolerance ±3 rot/s) |
+| Flywheel target | 30 rot/s default; adjustable from 0–45 rot/s in Elastic (tolerance ±3 rot/s) |
 
 ## Elastic Shooter Settings
 
@@ -54,11 +54,11 @@ The layout is `src/main/deploy/elastic-layout-1211.json`. Open it in Elastic wit
 On the **Scorer** tab:
 
 - **Target Speed Slider**: a 0–45 rot/s slider with 5 rot/s steps; the new target applies when the slider is released.
-- **Target Speed Exact**: enter an exact target and press Enter or click Submit. The robot clamps input to 0–45 rot/s and resets non-finite values to the 45 rot/s default.
+- **Target Speed Exact**: enter an exact target and press Enter or click Submit. The robot clamps input to 0–45 rot/s and resets non-finite values to the 30 rot/s default.
 - **Current Speed**: read-only flywheel speed.
 - **Anti-Jam Enabled**: off by default on the first run. When enabled, the intake pauses and the feeder reverses until the shooter first reaches its target. Normal shooting then resumes. If the shooter later falls below target, the intake and feeder stop; there is no continuous timed forward/reverse cycle.
 
-The NetworkTables keys are `/SmartDashboard/Scorer/Target Speed (RPS)`, `/SmartDashboard/Scorer/Current Speed (RPS)`, and `/SmartDashboard/Scorer/Anti-Jam Enabled`. The target and anti-jam switch are persistent NetworkTables settings, so robot-code or roboRIO restarts restore their previous values. The 45 rot/s target and disabled anti-jam defaults apply only when no persistent values exist.
+The NetworkTables keys are `/SmartDashboard/Scorer/Target Speed (RPS)`, `/SmartDashboard/Scorer/Current Speed (RPS)`, and `/SmartDashboard/Scorer/Anti-Jam Enabled`. The target and anti-jam switch are persistent NetworkTables settings, so robot-code or roboRIO restarts restore their previous values. The 30 rot/s target and disabled anti-jam defaults apply only when no persistent values exist.
 
 ## Build and Run
 
