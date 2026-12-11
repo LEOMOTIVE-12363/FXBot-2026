@@ -1,8 +1,10 @@
-# KitBot 2026 · FRC 12363 LEOMOTIVE
+# FXBot 2026 · FRC 12363 LEOMOTIVE
 
 > English | [中文](README.md)
 
-A WPILib 2026 KitBot project: a differential drivetrain with intake, feeder, and flywheel shooter, controlled by an Xbox controller.
+FXBot is a 2026 robot designed in-house by FRC 12363 LEOMOTIVE. Its WPILib 2026 robot code controls a differential drivetrain, intake, feeder, and flywheel shooter with an Xbox controller.
+
+**Mechanical CAD**: [View in Onshape](https://cad.onshape.com/documents/bd5f2cc53581d5e8346058a0/w/76e968024303d50f88e41322/e/9c4f1781ea0f116bea197ff7)
 
 ## Features
 
@@ -93,4 +95,4 @@ src/main/java/frc/robot/
 ## License and Credits
 
 - Robot framework based on [WPILib](https://wpilib.org/) (BSD-3-Clause, see [WPILib-License.md](WPILib-License.md))
-- KitBot mechanism design by FIRST
+- FXBot was designed in-house by FRC 12363 LEOMOTIVE
