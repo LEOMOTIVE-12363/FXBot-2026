@@ -95,9 +95,12 @@ public class Scorer extends SubsystemBase {
     }
 
     public boolean isShooterAtVelocity(AngularVelocity targetVelocity) {
-        return shooterMotor.getVelocity().getValue().isNear(
-                targetVelocity,
-                ScorerConstants.kShooterVelocityTolerance);
+        AngularVelocity currentVelocity = shooterMotor.getVelocity().getValue();
+        return targetVelocity.in(Units.RotationsPerSecond) > 0.0
+                && currentVelocity.in(Units.RotationsPerSecond) > 0.0
+                && currentVelocity.isNear(
+                        targetVelocity,
+                        ScorerConstants.kShooterVelocityTolerance);
     }
 
     public void setIntakeVoltage(double voltage) {

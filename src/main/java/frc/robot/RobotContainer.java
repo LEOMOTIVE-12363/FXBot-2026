@@ -47,7 +47,10 @@ public class RobotContainer {
                 .and(rightTrigger.negate())
                 .whileTrue(new IntakeCommand(scorer));
         driverController.a().whileTrue(new BrakeCommand(drivetrain));
-        driverController.leftBumper().whileTrue(new OuttakeCommand(scorer));
+        driverController
+                .leftBumper()
+                .and(rightTrigger.negate())
+                .whileTrue(new OuttakeCommand(scorer));
     }
 
     public Command getAutonomousCommand() {
