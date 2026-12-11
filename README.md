@@ -73,12 +73,19 @@
 
 ```
 src/main/java/frc/robot/
-├── Main.java            # 程序入口
-├── Robot.java           # TimedRobot，驱动 CommandScheduler
-├── RobotContainer.java  # 子系统与手柄绑定
-└── subsystems/
-    ├── Drivetrain.java  # 差速底盘
-    └── Scorer.java      # 吸球 / 送球 / 射球
+├── Main.java                  # 程序入口
+├── Constants.java             # CAN ID、机构参数、控制参数与 dashboard 键
+├── Robot.java                 # TimedRobot 生命周期与 CommandScheduler
+├── RobotContainer.java        # 子系统、默认命令、手柄绑定与自动命令
+├── commands/                  # 命令逻辑与子系统资源要求
+│   ├── BrakeCommand.java      # 底盘刹车
+│   ├── DriveCommand.java      # 手柄差速驾驶
+│   ├── IntakeCommand.java     # 吸球
+│   ├── OuttakeCommand.java    # 吐球
+│   └── ShootCommand.java      # 射球与到速送球
+└── subsystems/                # 硬件控制与状态读取
+    ├── Drivetrain.java        # 差速底盘
+    └── Scorer.java            # 吸球 / 送球 / 射球
 ```
 
 ## 许可与致谢
