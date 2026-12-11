@@ -46,6 +46,8 @@ public final class Constants {
 
         public static final String kShooterTargetSpeedKey = "Scorer/Target Speed (RPS)";
         public static final String kShooterCurrentSpeedKey = "Scorer/Current Speed (RPS)";
+        public static final String kAntiJamEnabledKey = "Scorer/Anti-Jam Enabled";
+        public static final boolean kDefaultAntiJamEnabled = false;
         public static final double kDefaultShooterTargetSpeedRps = 45.0;
         public static final double kMinShooterTargetSpeedRps = 0.0;
         public static final double kMaxShooterTargetSpeedRps = 45.0;

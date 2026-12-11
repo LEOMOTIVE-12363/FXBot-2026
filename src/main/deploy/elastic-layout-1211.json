@@ -51,6 +51,19 @@
               "data_type": "double",
               "show_submit_button": true
             }
+          },
+          {
+            "title": "Anti-Jam Enabled",
+            "x": 0,
+            "y": 256,
+            "width": 512,
+            "height": 128,
+            "type": "Toggle Switch",
+            "properties": {
+              "topic": "/SmartDashboard/Scorer/Anti-Jam Enabled",
+              "period": 0.1,
+              "data_type": "boolean"
+            }
           }
         ]
       }

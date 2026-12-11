@@ -47,7 +47,7 @@
 | 最大角速度 | 1 rot/s |
 | 飞轮目标转速 | 默认 45 rot/s；Elastic 可调 0–45 rot/s（容差 ±3 rot/s） |
 
-## Elastic 射球调速
+## Elastic 射球设置
 
 布局文件为 `src/main/deploy/elastic-layout-1211.json`。在 Elastic 中选择 **File → Open Layout** 打开该文件；机器人程序也通过 5800 端口提供部署目录，可在连接机器人后选择 **File → Load Layout From Robot → elastic-layout-1211**。
 
@@ -56,8 +56,9 @@
 - **Target Speed Slider**：0–45 rot/s 滑条，步进 5 rot/s，松开滑条后生效。
 - **Target Speed Exact**：输入精确目标值并回车或点击提交；机器人会将输入限制到 0–45 rot/s，非有限数值恢复为默认值 45 rot/s。
 - **Current Speed**：飞轮当前转速，只读。
+- **Anti-Jam Enabled**：防卡开关，首次运行时默认关闭。开启后，射球首次到速前暂停吸球并反向送球；到速后恢复正常射球。之后若飞轮掉速，则停止吸球和送球，不会持续定时正反转。
 
-对应的 NetworkTables 键为 `/SmartDashboard/Scorer/Target Speed (RPS)` 和 `/SmartDashboard/Scorer/Current Speed (RPS)`。目标值不会持久化，机器人程序重启后恢复为 45 rot/s。
+NetworkTables 键为 `/SmartDashboard/Scorer/Target Speed (RPS)`、`/SmartDashboard/Scorer/Current Speed (RPS)` 和 `/SmartDashboard/Scorer/Anti-Jam Enabled`。目标速度与防卡开关都通过 NetworkTables 持久化，机器人程序或 roboRIO 重启后恢复上次设置；没有持久化记录时才使用 45 rot/s 和关闭防卡的默认值。
 
 ## 构建与运行
 
