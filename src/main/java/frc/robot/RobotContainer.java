@@ -1,27 +1,56 @@
 package frc.robot;
 
 import edu.wpi.first.math.filter.SlewRateLimiter;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.Constants.DrivetrainConstants;
+import frc.robot.Constants.OperatorConstants;
+import frc.robot.commands.BrakeCommand;
+import frc.robot.commands.DriveCommand;
+import frc.robot.commands.IntakeCommand;
+import frc.robot.commands.OuttakeCommand;
+import frc.robot.commands.ShootCommand;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Scorer;
 
 public class RobotContainer {
-    private final CommandXboxController controller = new CommandXboxController(0);
+    private final CommandXboxController driverController =
+            new CommandXboxController(OperatorConstants.kDriverControllerPort);
     private final Drivetrain drivetrain = new Drivetrain();
     private final Scorer scorer = new Scorer();
 
     public RobotContainer() {
+        configureDefaultCommands();
         configureBindings();
-        SlewRateLimiter velocityLimiter = new SlewRateLimiter(1);
-        SlewRateLimiter rotateLimiter = new SlewRateLimiter(5);
-        drivetrain.setDefaultCommand(drivetrain.drive(() -> velocityLimiter.calculate(-controller.getLeftY()), () -> rotateLimiter.calculate(-controller.getRightX())));
+    }
+
+    private void configureDefaultCommands() {
+        SlewRateLimiter velocityLimiter =
+                new SlewRateLimiter(DrivetrainConstants.kVelocitySlewRatePerSecond);
+        SlewRateLimiter rotationLimiter =
+                new SlewRateLimiter(DrivetrainConstants.kRotationSlewRatePerSecond);
+
+        drivetrain.setDefaultCommand(
+                new DriveCommand(
+                        drivetrain,
+                        () -> velocityLimiter.calculate(-driverController.getLeftY()),
+                        () -> rotationLimiter.calculate(-driverController.getRightX())));
     }
 
     private void configureBindings() {
-        final var rightTrigger = controller.rightTrigger(0.1);
-        rightTrigger.whileTrue(scorer.shoot());
-        controller.leftTrigger(0.1).and(rightTrigger.negate()).whileTrue(scorer.intake());
-        controller.a().whileTrue(drivetrain.brake());
-        controller.leftBumper().whileTrue(scorer.outtake());
+        Trigger rightTrigger = driverController.rightTrigger(OperatorConstants.kTriggerThreshold);
+        rightTrigger.whileTrue(new ShootCommand(scorer));
+        driverController
+                .leftTrigger(OperatorConstants.kTriggerThreshold)
+                .and(rightTrigger.negate())
+                .whileTrue(new IntakeCommand(scorer));
+        driverController.a().whileTrue(new BrakeCommand(drivetrain));
+        driverController.leftBumper().whileTrue(new OuttakeCommand(scorer));
+    }
+
+    public Command getAutonomousCommand() {
+        return Commands.none();
     }
 }

@@ -73,12 +73,19 @@ Requires WPILib 2026 (bundled JDK 17).
 
 ```
 src/main/java/frc/robot/
-├── Main.java            # Entry point
-├── Robot.java           # TimedRobot, runs CommandScheduler
-├── RobotContainer.java  # Subsystems and controller bindings
-└── subsystems/
-    ├── Drivetrain.java  # Differential drivetrain
-    └── Scorer.java      # Intake / feeder / shooter
+├── Main.java                  # Entry point
+├── Constants.java             # CAN IDs, mechanism/control parameters, and dashboard keys
+├── Robot.java                 # TimedRobot lifecycle and CommandScheduler
+├── RobotContainer.java        # Subsystems, default commands, bindings, and autonomous command
+├── commands/                  # Command logic and subsystem requirements
+│   ├── BrakeCommand.java      # Drivetrain braking
+│   ├── DriveCommand.java      # Controller-based differential driving
+│   ├── IntakeCommand.java     # Intake
+│   ├── OuttakeCommand.java    # Outtake
+│   └── ShootCommand.java      # Shooting and feed-at-speed control
+└── subsystems/                # Hardware control and state access
+    ├── Drivetrain.java        # Differential drivetrain
+    └── Scorer.java            # Intake / feeder / shooter
 ```
 
 ## License and Credits
