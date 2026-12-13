@@ -51,7 +51,7 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 
 ## Elastic 射球设置
 
-布局文件为 `src/main/deploy/elastic-layout-1211.json`。在 Elastic 中选择 **File → Open Layout** 打开该文件；机器人程序也通过 5800 端口提供部署目录，可在连接机器人后选择 **File → Load Layout From Robot → elastic-layout-1211**。
+布局文件为 `src/main/deploy/elastic-layout-1213.json`。在 Elastic 中选择 **File → Open Layout** 打开该文件；机器人程序也通过 5800 端口提供部署目录，可在连接机器人后选择 **File → Load Layout From Robot → elastic-layout-1213**。
 
 在 **Scorer** 页签中，可用滑条或精确输入调节飞轮目标速度：
 
