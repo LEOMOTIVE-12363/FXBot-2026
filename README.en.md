@@ -53,13 +53,13 @@ Xbox controller layout, port 0.
 
 The layout is `src/main/deploy/elastic-layout-1211.json`. Open it in Elastic with **File → Open Layout**. The robot also serves its deploy directory on port 5800, so a connected Elastic instance can use **File → Load Layout From Robot → elastic-layout-1211**.
 
-On the **Scorer** tab:
+On the **Scorer** tab, use the slider or exact input to adjust the flywheel target speed:
 
 - **Target Speed Slider**: a 0–45 rot/s slider with 5 rot/s steps; the new target applies when the slider is released.
 - **Target Speed Exact**: enter an exact target and press Enter or click Submit. The robot clamps input to 0–45 rot/s and resets non-finite values to the 30 rot/s default.
 - **Current Speed**: read-only flywheel speed.
 - **Zero-target protection**: a 0 rot/s target stops the intake and feeder during shooting. For positive targets, the flywheel must be rotating forward and within tolerance before the feeder starts.
-- **Anti-Jam Enabled**: off by default on the first run. When enabled, the intake pauses and the feeder reverses until the shooter first reaches its target. Normal shooting then resumes. If the shooter later falls below target, the intake and feeder stop; there is no continuous timed forward/reverse cycle.
+- **Anti-Jam**: off by default on the first run. When enabled, the intake pauses and the feeder reverses until the shooter first reaches its target. Normal shooting then resumes. If the shooter later falls below target, the intake and feeder stop; there is no continuous timed forward/reverse cycle.
 
 The NetworkTables keys are `/SmartDashboard/Scorer/Target Speed (RPS)`, `/SmartDashboard/Scorer/Current Speed (RPS)`, and `/SmartDashboard/Scorer/Anti-Jam Enabled`. The target and anti-jam switch are persistent NetworkTables settings, so robot-code or roboRIO restarts restore their previous values. The 30 rot/s target and disabled anti-jam defaults apply only when no persistent values exist.
 

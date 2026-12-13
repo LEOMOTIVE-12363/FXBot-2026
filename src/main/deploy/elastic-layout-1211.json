@@ -53,10 +53,10 @@
             }
           },
           {
-            "title": "Anti-Jam Enabled",
+            "title": "Anti-Jam",
             "x": 0,
             "y": 256,
-            "width": 512,
+            "width": 1024,
             "height": 128,
             "type": "Toggle Switch",
             "properties": {
