@@ -94,6 +94,6 @@ src/main/java/frc/robot/
 
 ## License and Credits
 
-- Original code and documentation by FRC 12363 LEOMOTIVE in this repository are released under the [MIT License](LICENSE)
+- Original code and documentation by LEOMOTIVE in this repository are released under the [MIT License](LICENSE)
 - Robot framework based on [WPILib](https://wpilib.org/) (BSD-3-Clause, see [WPILib-License.md](WPILib-License.md)); files derived from WPILib and its templates stay under that license, and its copyright notice is retained
 - FXBot was designed in-house by FRC 12363 LEOMOTIVE
