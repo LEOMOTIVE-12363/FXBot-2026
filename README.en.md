@@ -51,7 +51,7 @@ Xbox controller layout, port 0.
 
 ## Elastic Shooter Settings
 
-The layout is `src/main/deploy/elastic-layout-1211.json`. Open it in Elastic with **File → Open Layout**. The robot also serves its deploy directory on port 5800, so a connected Elastic instance can use **File → Load Layout From Robot → elastic-layout-1211**.
+The layout is `src/main/deploy/elastic-layout-1213.json`. Open it in Elastic with **File → Open Layout**. The robot also serves its deploy directory on port 5800, so a connected Elastic instance can use **File → Load Layout From Robot → elastic-layout-1213**.
 
 On the **Scorer** tab, use the slider or exact input to adjust the flywheel target speed:
 
