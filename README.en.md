@@ -53,6 +53,8 @@ Xbox controller layout, port 0.
 
 The layout is `src/main/deploy/elastic-layout-1213.json`. Open it in Elastic with **File → Open Layout**. The robot also serves its deploy directory on port 5800, so a connected Elastic instance can use **File → Load Layout From Robot → elastic-layout-1213**.
 
+When editing the layout manually, use JSON floating-point values (for example, `128.0`) for widget `x`, `y`, `width`, and `height`, and for slider `min_value` and `max_value`, to match Elastic 2026.1.1 parsing.
+
 On the **Scorer** tab, use the slider or exact input to adjust the flywheel target speed:
 
 - **Target Speed Slider**: a 0–45 rot/s slider with 5 rot/s steps; the new target applies when the slider is released.
