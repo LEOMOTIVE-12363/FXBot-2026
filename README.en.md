@@ -55,11 +55,9 @@ The layout is `src/main/deploy/elastic-layout-1213.json`. Open it in Elastic wit
 
 When editing the layout manually, use JSON floating-point values (for example, `128.0`) for widget `x`, `y`, `width`, and `height`, and for slider `min_value` and `max_value`, to match Elastic 2026.1.1 parsing.
 
-On the **Scorer** tab, use the slider or exact input to adjust the flywheel target speed:
+On the **Scorer** tab, use the slider to adjust the flywheel target speed:
 
 - **Target Speed Slider**: a 0–45 rot/s slider with 5 rot/s steps; the new target applies when the slider is released.
-- **Target Speed Exact**: enter an exact target and press Enter or click Submit. The robot clamps input to 0–45 rot/s and resets non-finite values to the 30 rot/s default.
-- **Current Speed**: read-only flywheel speed.
 - **Zero-target protection**: a 0 rot/s target stops the intake and feeder during shooting. For positive targets, the flywheel must be rotating forward and within tolerance before the feeder starts.
 - **Anti-Jam**: off by default on the first run. When enabled, the intake pauses and the feeder reverses until the shooter first reaches its target. Normal shooting then resumes. If the shooter later falls below target, the intake and feeder stop; there is no continuous timed forward/reverse cycle.
 

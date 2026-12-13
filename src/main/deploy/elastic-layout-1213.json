@@ -12,7 +12,7 @@
             "x": 0.0,
             "y": 0.0,
             "width": 1024.0,
-            "height": 256.0,
+            "height": 128.0,
             "type": "Number Slider",
             "properties": {
               "topic": "/SmartDashboard/Scorer/Target Speed (RPS)",
@@ -25,37 +25,9 @@
             }
           },
           {
-            "title": "Current Speed (RPS)",
-            "x": 1024.0,
-            "y": 0.0,
-            "width": 512.0,
-            "height": 128.0,
-            "type": "Text Display",
-            "properties": {
-              "topic": "/SmartDashboard/Scorer/Current Speed (RPS)",
-              "period": 0.1,
-              "data_type": "double",
-              "show_submit_button": false
-            }
-          },
-          {
-            "title": "Target Speed Exact (0-45 RPS)",
-            "x": 1024.0,
-            "y": 128.0,
-            "width": 512.0,
-            "height": 128.0,
-            "type": "Text Display",
-            "properties": {
-              "topic": "/SmartDashboard/Scorer/Target Speed (RPS)",
-              "period": 0.1,
-              "data_type": "double",
-              "show_submit_button": true
-            }
-          },
-          {
             "title": "Anti-Jam",
             "x": 0.0,
-            "y": 256.0,
+            "y": 128.0,
             "width": 256.0,
             "height": 128.0,
             "type": "Toggle Switch",
