@@ -94,6 +94,6 @@ src/main/java/frc/robot/
 
 ## 许可与致谢
 
-- 本仓库中 LEOMOTIVE 自有的代码与文档采用 [MIT License](LICENSE)
+- 本仓库中 FRC Team 12363: LEOMOTIVE 自有的代码与文档采用 [MIT License](LICENSE)
 - 机器人框架基于 [WPILib](https://wpilib.org/)（BSD-3-Clause，见 [WPILib-License.md](WPILib-License.md)）；源自 WPILib 及其模板的文件仍遵循该许可，版权声明予以保留
 - FXBot 整机与机构设计由 FRC 12363 LEOMOTIVE 自主完成
