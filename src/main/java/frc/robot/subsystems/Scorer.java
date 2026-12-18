@@ -23,6 +23,8 @@ public class Scorer extends SubsystemBase {
     private final TalonFX shooterMotor = new TalonFX(ScorerConstants.kShooterMotorCanId);
     private final NetworkTableEntry shooterTargetSpeedEntry = NetworkTableInstance.getDefault()
             .getEntry("/SmartDashboard/" + ScorerConstants.kShooterTargetSpeedKey);
+    private final NetworkTableEntry autoShooterTargetSpeedEntry = NetworkTableInstance.getDefault()
+            .getEntry("/SmartDashboard/" + ScorerConstants.kAutoShooterTargetSpeedKey);
     private final NetworkTableEntry antiJamEnabledEntry = NetworkTableInstance.getDefault()
             .getEntry("/SmartDashboard/" + ScorerConstants.kAntiJamEnabledKey);
 
@@ -34,6 +36,9 @@ public class Scorer extends SubsystemBase {
     public Scorer() {
         shooterTargetSpeedEntry.setDefaultDouble(ScorerConstants.kDefaultShooterTargetSpeedRps);
         shooterTargetSpeedEntry.setPersistent();
+        autoShooterTargetSpeedEntry.setDefaultDouble(
+                ScorerConstants.kDefaultAutoShooterTargetSpeedRps);
+        autoShooterTargetSpeedEntry.setPersistent();
         antiJamEnabledEntry.setDefaultBoolean(ScorerConstants.kDefaultAntiJamEnabled);
         antiJamEnabledEntry.setPersistent();
 
@@ -63,20 +68,26 @@ public class Scorer extends SubsystemBase {
 
     @Override
     public void periodic() {
-        double requestedSpeed = shooterTargetSpeedEntry.getDouble(
-                ScorerConstants.kDefaultShooterTargetSpeedRps);
-        double targetSpeed = sanitizeShooterTargetSpeed(requestedSpeed);
-        if (Double.compare(requestedSpeed, targetSpeed) != 0) {
-            shooterTargetSpeedEntry.setDouble(targetSpeed);
-        }
+        sanitizeTargetSpeedEntry(
+                shooterTargetSpeedEntry, ScorerConstants.kDefaultShooterTargetSpeedRps);
+        sanitizeTargetSpeedEntry(
+                autoShooterTargetSpeedEntry, ScorerConstants.kDefaultAutoShooterTargetSpeedRps);
         SmartDashboard.putNumber(
                 ScorerConstants.kShooterCurrentSpeedKey,
                 shooterMotor.getVelocity().getValue().in(Units.RotationsPerSecond));
     }
 
-    private static double sanitizeShooterTargetSpeed(double requestedSpeed) {
+    private static void sanitizeTargetSpeedEntry(NetworkTableEntry entry, double defaultSpeed) {
+        double requestedSpeed = entry.getDouble(defaultSpeed);
+        double targetSpeed = sanitizeShooterTargetSpeed(requestedSpeed, defaultSpeed);
+        if (Double.compare(requestedSpeed, targetSpeed) != 0) {
+            entry.setDouble(targetSpeed);
+        }
+    }
+
+    private static double sanitizeShooterTargetSpeed(double requestedSpeed, double defaultSpeed) {
         if (!Double.isFinite(requestedSpeed)) {
-            return ScorerConstants.kDefaultShooterTargetSpeedRps;
+            return defaultSpeed;
         }
         return MathUtil.clamp(
                 requestedSpeed,
@@ -87,7 +98,15 @@ public class Scorer extends SubsystemBase {
     public AngularVelocity getShooterTargetVelocity() {
         double requestedSpeed = shooterTargetSpeedEntry.getDouble(
                 ScorerConstants.kDefaultShooterTargetSpeedRps);
-        return Units.RotationsPerSecond.of(sanitizeShooterTargetSpeed(requestedSpeed));
+        return Units.RotationsPerSecond.of(sanitizeShooterTargetSpeed(
+                requestedSpeed, ScorerConstants.kDefaultShooterTargetSpeedRps));
+    }
+
+    public AngularVelocity getAutoShooterTargetVelocity() {
+        double requestedSpeed = autoShooterTargetSpeedEntry.getDouble(
+                ScorerConstants.kDefaultAutoShooterTargetSpeedRps);
+        return Units.RotationsPerSecond.of(sanitizeShooterTargetSpeed(
+                requestedSpeed, ScorerConstants.kDefaultAutoShooterTargetSpeedRps));
     }
 
     public boolean isAntiJamEnabled() {

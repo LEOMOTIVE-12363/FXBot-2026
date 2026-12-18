@@ -9,6 +9,8 @@ FXBot is a 2026 robot designed in-house by FRC 12363 LEOMOTIVE. Its WPILib 2026 
 ## Features
 
 - **Differential drivetrain**: closed-loop velocity control on left/right TalonFX motors, 3 m/s max linear speed and 1 rot/s max rotation; joystick inputs are smoothed with SlewRateLimiters
+- **Autonomous routines**: select `None` or `Drive + Shoot` in Elastic; the latter drives the selected direction and distance (1.8 m backward by default), then shoots using an independent autonomous flywheel target
+- **Stop controls**: autonomous-only A-Stop and global E-Stop software buttons in Elastic
 - **Intake**: hold LT to run the intake roller inward and the feeder in reverse
 - **Outtake**: hold LB to reverse the intake roller and feeder
 - **Shooting**: hold RT to start the intake roller and flywheel (30 rot/s default target, adjustable from 0–45 rot/s in Elastic); the feeder only runs once the flywheel is within ±3 rot/s of the target
@@ -49,19 +51,34 @@ Xbox controller layout, port 0.
 | Max angular speed | 1 rot/s |
 | Flywheel target | 30 rot/s default; adjustable from 0–45 rot/s in Elastic (tolerance ±3 rot/s) |
 
-## Elastic Shooter Settings
+## Elastic Settings
 
-The layout is `src/main/deploy/elastic-layout-1213.json`. Open it in Elastic with **File → Open Layout**. The robot also serves its deploy directory on port 5800, so a connected Elastic instance can use **File → Load Layout From Robot → elastic-layout-1213**.
+The layout is `src/main/deploy/elastic-layout-1219.json`. Open it in Elastic with **File → Open Layout**. The robot also serves its deploy directory on port 5800, so a connected Elastic instance can use **File → Load Layout From Robot → elastic-layout-1219**.
 
 When editing the layout manually, use JSON floating-point values (for example, `128.0`) for widget `x`, `y`, `width`, and `height`, and for slider `min_value` and `max_value`, to match Elastic 2026.1.1 parsing.
 
-On the **Scorer** tab, use the slider to adjust the flywheel target speed:
+All widgets are on a single **Control** tab:
 
-- **Target Speed Slider**: a 0–45 rot/s slider with 5 rot/s steps; the new target applies when the slider is released.
+- **A-Stop**: software stop for autonomous mode. It cancels the selected autonomous command and keeps the drivetrain and shooter stopped for the rest of autonomous mode. It resets when autonomous mode is exited or initialized again.
+- **E-Stop**: global software stop. It cancels every command, pauses command scheduling, and keeps all mechanism outputs stopped. Click the button again to release it. Hardware disabling remains handled by the Driver Station.
+- **Auto Selector**: `None` (default) or `Drive + Shoot`.
+- **Direction**: `Backward` (default) or `Forward`. The distance slider sets a positive magnitude, and this chooser sets its sign.
+- **Drive Distance**: 0–2.4 m in 0.1 m steps, defaulting to 1.8 m; read when the drive command initializes.
+- **Auto Target Speed**: autonomous-only flywheel target, 0–45 rot/s in 5 rot/s steps, defaulting to 45 rot/s. It is read once when shooting starts and remains fixed for that shot. The manual speed slider does not affect autonomous shooting.
+- **Manual Target Speed**: manual shooting target, 0–45 rot/s in 5 rot/s steps, with a 30 rot/s default; the new target applies when the slider is released.
+- **Anti-Jam**: off by default on the first run. When enabled, the intake pauses and the feeder reverses until the shooter first reaches its target. Normal shooting then resumes. If the shooter later falls below target, the intake and feeder stop; there is no continuous timed forward/reverse cycle. Manual and autonomous shooting share this switch.
 - **Zero-target protection**: a 0 rot/s target stops the intake and feeder during shooting. For positive targets, the flywheel must be rotating forward and within tolerance before the feeder starts.
-- **Anti-Jam**: off by default on the first run. When enabled, the intake pauses and the feeder reverses until the shooter first reaches its target. Normal shooting then resumes. If the shooter later falls below target, the intake and feeder stop; there is no continuous timed forward/reverse cycle.
+- **Drive + Shoot**: drives the selected direction and distance, then runs a 2-second shooting window. Driving has an 8-second timeout; after a timeout, the drivetrain stops and shooting still runs.
 
-The NetworkTables keys are `/SmartDashboard/Scorer/Target Speed (RPS)`, `/SmartDashboard/Scorer/Current Speed (RPS)`, and `/SmartDashboard/Scorer/Anti-Jam Enabled`. The target and anti-jam switch are persistent NetworkTables settings, so robot-code or roboRIO restarts restore their previous values. The 30 rot/s target and disabled anti-jam defaults apply only when no persistent values exist.
+The distance limit is a conservative initial value. Section 5.4 of the [official 2026 game manual](https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf) places the Hub center 158.6 in from the alliance wall and gives the Hub a 47 in side length. The clear distance from its alliance-facing side to the wall is therefore `(158.6 - 47 / 2) × 0.0254 = 3.43154 m`. Assuming a straight path with no Tower obstruction and a robot front-to-back length of at most 0.9 m leaves 2.53154 m; the dashboard limit is narrowed further to 2.4 m, retaining about 0.13 m of additional margin. Verify the actual robot length, starting placement against the Hub, and driving direction on the real field.
+
+NetworkTables keys:
+
+- Manual: `/SmartDashboard/Scorer/Target Speed (RPS)`, `/SmartDashboard/Scorer/Current Speed (RPS)`, and `/SmartDashboard/Scorer/Anti-Jam Enabled`.
+- Autonomous: `/SmartDashboard/Auto Selector`, `/SmartDashboard/Auto Direction`, `/SmartDashboard/Auto/Drive Distance (m)`, and `/SmartDashboard/Auto/Target Speed (RPS)`.
+- Stop controls: `/SmartDashboard/A-Stop` and `/SmartDashboard/E-Stop`.
+
+The manual and autonomous targets, autonomous distance, and anti-jam switch are persistent NetworkTables settings, so robot-code or roboRIO restarts restore their previous values. Without saved values, the defaults are 30 rot/s manual, 45 rot/s autonomous, 1.8 m, and anti-jam off. The autonomous routine and direction choosers default to `None` and `Backward`, respectively. A-Stop and E-Stop are not persistent and start released.
 
 ## Build and Run
 
@@ -82,8 +99,10 @@ src/main/java/frc/robot/
 ├── Robot.java                 # TimedRobot lifecycle and CommandScheduler
 ├── RobotContainer.java        # Subsystems, default commands, bindings, and autonomous command
 ├── commands/                  # Command logic and subsystem requirements
+│   ├── AutoRoutines.java      # None and Drive + Shoot autonomous routines
 │   ├── BrakeCommand.java      # Drivetrain braking
 │   ├── DriveCommand.java      # Controller-based differential driving
+│   ├── DriveDistanceCommand.java # Encoder-based distance control
 │   ├── IntakeCommand.java     # Intake
 │   ├── OuttakeCommand.java    # Outtake
 │   └── ShootCommand.java      # Shooting and feed-at-speed control
