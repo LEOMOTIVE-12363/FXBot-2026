@@ -1,0 +1,130 @@
+{
+  "version": 1.0,
+  "grid_size": 128,
+  "tabs": [
+    {
+      "name": "Control",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
+            "title": "A-Stop",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 512.0,
+            "height": 128.0,
+            "type": "Toggle Button",
+            "properties": {
+              "topic": "/SmartDashboard/A-Stop",
+              "period": 0.05,
+              "data_type": "boolean"
+            }
+          },
+          {
+            "title": "E-Stop",
+            "x": 512.0,
+            "y": 0.0,
+            "width": 512.0,
+            "height": 128.0,
+            "type": "Toggle Button",
+            "properties": {
+              "topic": "/SmartDashboard/E-Stop",
+              "period": 0.05,
+              "data_type": "boolean"
+            }
+          },
+          {
+            "title": "Auto Selector",
+            "x": 0.0,
+            "y": 128.0,
+            "width": 512.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "properties": {
+              "topic": "/SmartDashboard/Auto Selector",
+              "period": 0.1,
+              "sort_options": false
+            }
+          },
+          {
+            "title": "Direction",
+            "x": 512.0,
+            "y": 128.0,
+            "width": 512.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "properties": {
+              "topic": "/SmartDashboard/Auto Direction",
+              "period": 0.1,
+              "sort_options": false
+            }
+          },
+          {
+            "title": "Drive Distance (m)",
+            "x": 0.0,
+            "y": 256.0,
+            "width": 1024.0,
+            "height": 128.0,
+            "type": "Number Slider",
+            "properties": {
+              "topic": "/SmartDashboard/Auto/Drive Distance (m)",
+              "period": 0.1,
+              "data_type": "double",
+              "min_value": 0.0,
+              "max_value": 2.4,
+              "divisions": 25,
+              "update_continuously": false
+            }
+          },
+          {
+            "title": "Auto Target Speed (RPS)",
+            "x": 0.0,
+            "y": 384.0,
+            "width": 1024.0,
+            "height": 128.0,
+            "type": "Number Slider",
+            "properties": {
+              "topic": "/SmartDashboard/Auto/Target Speed (RPS)",
+              "period": 0.1,
+              "data_type": "double",
+              "min_value": 0.0,
+              "max_value": 45.0,
+              "divisions": 10,
+              "update_continuously": false
+            }
+          },
+          {
+            "title": "Manual Target Speed (RPS)",
+            "x": 0.0,
+            "y": 512.0,
+            "width": 1024.0,
+            "height": 128.0,
+            "type": "Number Slider",
+            "properties": {
+              "topic": "/SmartDashboard/Scorer/Target Speed (RPS)",
+              "period": 0.1,
+              "data_type": "double",
+              "min_value": 0.0,
+              "max_value": 45.0,
+              "divisions": 10,
+              "update_continuously": false
+            }
+          },
+          {
+            "title": "Anti-Jam",
+            "x": 0.0,
+            "y": 640.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "Toggle Switch",
+            "properties": {
+              "topic": "/SmartDashboard/Scorer/Anti-Jam Enabled",
+              "period": 0.1,
+              "data_type": "boolean"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -9,6 +9,8 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 ## 功能
 
 - **差速底盘**：左右 TalonFX 速度闭环，最大线速度 3 m/s、最大转向 1 rot/s；摇杆输入经 SlewRateLimiter 平滑
+- **自动程序**：Elastic 可选 `None` 或 `Drive + Shoot`；后者按所选方向行驶指定距离（默认后退 1.8 m）后，使用独立的自动飞轮目标速度发射
+- **停止控制**：Elastic 提供自动专用 A-Stop 与全局 E-Stop 软件停止按钮
 - **吸球**：按住 LT，吸球辊向内、送球轮反向转动
 - **吐球**：按住 LB，吸球辊与送球轮反向吐出
 - **射球**：按住 RT，吸球辊与飞轮启动（目标默认 30 rot/s，可通过 Elastic 调整 0–45 rot/s）；飞轮进入 ±3 rot/s 容差后才开始送球
@@ -49,19 +51,34 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 | 最大角速度 | 1 rot/s |
 | 飞轮目标转速 | 默认 30 rot/s；Elastic 可调 0–45 rot/s（容差 ±3 rot/s） |
 
-## Elastic 射球设置
+## Elastic 设置
 
-布局文件为 `src/main/deploy/elastic-layout-1213.json`。在 Elastic 中选择 **File → Open Layout** 打开该文件；机器人程序也通过 5800 端口提供部署目录，可在连接机器人后选择 **File → Load Layout From Robot → elastic-layout-1213**。
+布局文件为 `src/main/deploy/elastic-layout-1219.json`。在 Elastic 中选择 **File → Open Layout** 打开该文件；机器人程序也通过 5800 端口提供部署目录，可在连接机器人后选择 **File → Load Layout From Robot → elastic-layout-1219**。
 
 手工编辑布局时，控件的 `x`、`y`、`width`、`height` 以及滑条的 `min_value`、`max_value` 必须使用 JSON 浮点数（例如 `128.0`），以兼容 Elastic 2026.1.1 的解析方式。
 
-在 **Scorer** 页签中，可用滑条调节飞轮目标速度：
+所有控件位于同一个 **Control** 页签：
 
-- **Target Speed Slider**：0–45 rot/s 滑条，步进 5 rot/s，松开滑条后生效。
+- **A-Stop**：自动阶段软件停止按钮。触发后取消本次自动命令，并在整个自动阶段持续停止底盘和射球机构；离开自动或重新初始化自动时复位。
+- **E-Stop**：全局软件停止按钮。触发后取消所有命令、停止命令调度并持续停止全部机构输出；再次点击解除。Driver Station 的硬件禁用仍由 Driver Station 自身执行。
+- **Auto Selector**：`None`（默认）或 `Drive + Shoot`。
+- **Direction**：`Backward`（默认）或 `Forward`；距离滑条设置正数米数，方向选择决定行驶符号。
+- **Drive Distance**：0–2.4 m，步进 0.1 m，默认 1.8 m，在自动行驶命令初始化时读取。
+- **Auto Target Speed**：自动射球专用目标速度，0–45 rot/s，步进 5 rot/s，默认 45 rot/s。开始射球时读取一次并在本次射球中保持固定；手动速度滑条不会影响自动。
+- **Manual Target Speed**：手动射球目标速度，0–45 rot/s，步进 5 rot/s，默认 30 rot/s，松开滑条后生效。
+- **Anti-Jam**：防卡开关，首次运行时默认关闭。开启后，射球首次到速前暂停吸球并反向送球；到速后恢复正常射球。之后若飞轮掉速，则停止吸球和送球，不会持续定时正反转。手动与自动射球共用此开关。
 - **零目标保护**：目标为 0 rot/s 时，射球命令停止吸球和送球；正目标下，飞轮必须实际正向转动并进入容差才会开始送球。
-- **Anti-Jam**：防卡开关，首次运行时默认关闭。开启后，射球首次到速前暂停吸球并反向送球；到速后恢复正常射球。之后若飞轮掉速，则停止吸球和送球，不会持续定时正反转。
+- **Drive + Shoot**：按所选方向和距离行驶，到位后执行 2 秒射球窗口；行驶有 8 秒超时兜底，超时停止行驶后继续射球。
 
-NetworkTables 键为 `/SmartDashboard/Scorer/Target Speed (RPS)`、`/SmartDashboard/Scorer/Current Speed (RPS)` 和 `/SmartDashboard/Scorer/Anti-Jam Enabled`。目标速度与防卡开关都通过 NetworkTables 持久化，机器人程序或 roboRIO 重启后恢复上次设置；没有持久化记录时才使用 30 rot/s 和关闭防卡的默认值。
+距离上限是保守初值。根据 [2026 官方游戏手册](https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf) 第 5.4 节，Hub 中心距联盟墙 158.6 in，Hub 边长 47 in，所以 Hub 靠联盟一侧到墙的净距离为 `(158.6 - 47 / 2) × 0.0254 = 3.43154 m`。按无 Tower 遮挡的直线路径、车身前后长度不超过 0.9 m 估算，理论余量为 2.53154 m；面板再收窄到 2.4 m，额外保留约 0.13 m。实际车长、贴 Hub 的摆放和行驶方向仍需实车核对。
+
+NetworkTables 键：
+
+- 手动：`/SmartDashboard/Scorer/Target Speed (RPS)`、`/SmartDashboard/Scorer/Current Speed (RPS)`、`/SmartDashboard/Scorer/Anti-Jam Enabled`。
+- 自动：`/SmartDashboard/Auto Selector`、`/SmartDashboard/Auto Direction`、`/SmartDashboard/Auto/Drive Distance (m)`、`/SmartDashboard/Auto/Target Speed (RPS)`。
+- 停止：`/SmartDashboard/A-Stop`、`/SmartDashboard/E-Stop`。
+
+手动/自动目标速度、自动距离与防卡开关都通过 NetworkTables 持久化，机器人程序或 roboRIO 重启后恢复上次设置。没有持久化记录时，手动目标为 30 rot/s、自动目标为 45 rot/s、距离为 1.8 m、防卡关闭；自动程序和方向选择器分别以 `None`、`Backward` 为默认项。A-Stop 与 E-Stop 不持久化，启动时默认解除。
 
 ## 构建与运行
 
@@ -82,8 +99,10 @@ src/main/java/frc/robot/
 ├── Robot.java                 # TimedRobot 生命周期与 CommandScheduler
 ├── RobotContainer.java        # 子系统、默认命令、手柄绑定与自动命令
 ├── commands/                  # 命令逻辑与子系统资源要求
+│   ├── AutoRoutines.java      # None 与 Drive + Shoot 自动例程
 │   ├── BrakeCommand.java      # 底盘刹车
 │   ├── DriveCommand.java      # 手柄差速驾驶
+│   ├── DriveDistanceCommand.java # 编码器距离闭环
 │   ├── IntakeCommand.java     # 吸球
 │   ├── OuttakeCommand.java    # 吐球
 │   └── ShootCommand.java      # 射球与到速送球

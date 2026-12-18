@@ -5,13 +5,24 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Constants.ScorerConstants;
 import frc.robot.subsystems.Scorer;
+import java.util.function.Supplier;
 
 public class ShootCommand extends Command {
     private final Scorer scorer;
+    private final Supplier<AngularVelocity> targetVelocitySupplier;
     private boolean hasReachedShooterVelocity;
 
     public ShootCommand(Scorer scorer) {
+        this(scorer, scorer::getShooterTargetVelocity);
+    }
+
+    public ShootCommand(Scorer scorer, AngularVelocity targetVelocity) {
+        this(scorer, () -> targetVelocity);
+    }
+
+    private ShootCommand(Scorer scorer, Supplier<AngularVelocity> targetVelocitySupplier) {
         this.scorer = scorer;
+        this.targetVelocitySupplier = targetVelocitySupplier;
         addRequirements(scorer);
     }
 
@@ -22,7 +33,7 @@ public class ShootCommand extends Command {
 
     @Override
     public void execute() {
-        AngularVelocity targetVelocity = scorer.getShooterTargetVelocity();
+        AngularVelocity targetVelocity = targetVelocitySupplier.get();
         if (targetVelocity.in(Units.RotationsPerSecond) <= 0.0) {
             scorer.setShooterVelocity(targetVelocity);
             scorer.stopIntake();

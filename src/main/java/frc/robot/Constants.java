@@ -34,6 +34,27 @@ public final class Constants {
         private DrivetrainConstants() {}
     }
 
+    public static final class AutonomousConstants {
+        public static final String kDriveDistanceKey = "Auto/Drive Distance (m)";
+        public static final double kDefaultDriveDistanceMeters = 1.8;
+        public static final double kMinDriveDistanceMeters = 0.0;
+        public static final double kMaxDriveDistanceMeters = 2.4;
+        public static final double kBackwardDirectionSign = -1.0;
+        public static final double kForwardDirectionSign = 1.0;
+
+        public static final double kDrivePositionKP = 1.5;
+        public static final double kDrivePositionKI = 0.5;
+        public static final double kDrivePositionKD = 0.0;
+        public static final double kDriveIntegratorRange = 0.3;
+        public static final double kDriveMaxOutput = 0.8;
+        public static final double kDriveToleranceMeters = 0.02;
+        public static final double kDriveSettleVelocityMetersPerSecond = 0.15;
+        public static final double kDriveTimeoutSeconds = 8.0;
+        public static final double kShotWindowSeconds = 2.0;
+
+        private AutonomousConstants() {}
+    }
+
     public static final class ScorerConstants {
         public static final int kIntakeMotorCanId = 2;
         public static final int kFeederMotorCanId = 3;
@@ -45,10 +66,12 @@ public final class Constants {
         public static final double kFeederReverseVoltage = -4.0;
 
         public static final String kShooterTargetSpeedKey = "Scorer/Target Speed (RPS)";
+        public static final String kAutoShooterTargetSpeedKey = "Auto/Target Speed (RPS)";
         public static final String kShooterCurrentSpeedKey = "Scorer/Current Speed (RPS)";
         public static final String kAntiJamEnabledKey = "Scorer/Anti-Jam Enabled";
         public static final boolean kDefaultAntiJamEnabled = false;
         public static final double kDefaultShooterTargetSpeedRps = 30.0;
+        public static final double kDefaultAutoShooterTargetSpeedRps = 45.0;
         public static final double kMinShooterTargetSpeedRps = 0.0;
         public static final double kMaxShooterTargetSpeedRps = 45.0;
         public static final AngularVelocity kShooterVelocityTolerance = Units.RotationsPerSecond.of(3);
@@ -63,6 +86,10 @@ public final class Constants {
 
     public static final class DashboardConstants {
         public static final int kLayoutServerPort = 5800;
+        public static final String kAutoSelectorKey = "Auto Selector";
+        public static final String kAutoDirectionKey = "Auto Direction";
+        public static final String kAutoStopKey = "A-Stop";
+        public static final String kEmergencyStopKey = "E-Stop";
 
         private DashboardConstants() {}
     }
