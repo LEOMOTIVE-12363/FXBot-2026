@@ -2,7 +2,7 @@
 
 > 中文 | [English](README.en.md)
 
-FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基于 WPILib 2026：差速底盘 + 吸球/送球/射球机构，使用 Xbox 手柄操控。
+FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基于 WPILib 2026：差速底盘 + 吸球/送球/射球机构，可在 Elastic 选择 Xbox 或 PS4 手柄操控。
 
 **机械设计 CAD**：[在 Onshape 中查看](https://cad.onshape.com/documents/bd5f2cc53581d5e8346058a0/w/76e968024303d50f88e41322/e/9c4f1781ea0f116bea197ff7)
 
@@ -11,23 +11,23 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 - **差速底盘**：左右 TalonFX 速度闭环，最大线速度 3 m/s、最大转向 1 rot/s；摇杆输入经 SlewRateLimiter 平滑
 - **自动程序**：Elastic 可选 `None` 或 `Drive + Shoot`；后者按所选方向行驶指定距离（默认后退 1.8 m）后，使用独立的自动飞轮目标速度发射
 - **停止控制**：Elastic 提供自动专用 A-Stop 与全局 E-Stop 软件停止按钮
-- **吸球**：按住 LT，吸球辊向内、送球轮反向转动
-- **吐球**：按住 LB，吸球辊与送球轮反向吐出
-- **射球**：按住 RT，吸球辊与飞轮启动（目标默认 30 rot/s，可通过 Elastic 调整 0–45 rot/s）；飞轮进入 ±3 rot/s 容差后才开始送球
-- **刹车**：按住 A，左右驱动进入 StaticBrake
+- **吸球**：按住 LT / L2，吸球辊向内、送球轮反向转动
+- **吐球**：按住 LB / L1，吸球辊与送球轮反向吐出
+- **射球**：按住 RT / R2，吸球辊与飞轮启动（目标默认 30 rot/s，可通过 Elastic 调整 0–45 rot/s）；飞轮进入 ±3 rot/s 容差后才开始送球
+- **刹车**：按住 A / Cross，左右驱动进入 StaticBrake
 
 ## 控制映射
 
-手柄为 Xbox 布局，端口 0。
+手柄端口为 0，默认 Xbox 布局，可在 Elastic 的 **Controller Layout** 中切换为 PS4；两种布局的功能位置保持一致。
 
-| 输入 | 动作 |
-| --- | --- |
-| 左摇杆 Y 轴 | 前进 / 后退 |
-| 右摇杆 X 轴 | 左转 / 右转 |
-| RT（> 0.1） | 射球（吸球 + 飞轮，到速后送球） |
-| LT（> 0.1，且 RT 未按下） | 吸球 |
-| LB（且 RT 未按下） | 吐球 |
-| A | 刹车 |
+| 动作 | Xbox | PS4 |
+| --- | --- | --- |
+| 前进 / 后退 | 左摇杆 Y 轴 | 左摇杆 Y 轴 |
+| 左转 / 右转 | 右摇杆 X 轴 | 右摇杆 X 轴 |
+| 射球（吸球 + 飞轮，到速后送球） | RT（> 0.1） | R2（> 0.1） |
+| 吸球（且射球未按下） | LT（> 0.1） | L2（> 0.1） |
+| 吐球（且射球未按下） | LB | L1 |
+| 刹车 | A | Cross（×） |
 
 ## CAN 映射
 
@@ -62,6 +62,7 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 - **A-Stop**：自动阶段软件停止按钮。触发后取消本次自动命令，并在整个自动阶段持续停止底盘和射球机构；离开自动或重新初始化自动时复位。
 - **E-Stop**：全局软件停止按钮。触发后取消所有命令、停止命令调度并持续停止全部机构输出；再次点击解除。Driver Station 的硬件禁用仍由 Driver Station 自身执行。
 - **Auto Selector**：`None`（默认）或 `Drive + Shoot`。
+- **Controller Layout**：`Xbox`（默认）或 `PS4`；切换手动驾驶的摇杆、扳机与按钮映射，不影响自动程序。
 - **Direction**：`Backward`（默认）或 `Forward`；距离滑条设置正数米数，方向选择决定行驶符号。
 - **Drive Distance**：0–2.4 m，步进 0.1 m，默认 1.8 m，在自动行驶命令初始化时读取。
 - **Auto Target Speed**：自动射球专用目标速度，0–45 rot/s，步进 5 rot/s，默认 45 rot/s。开始射球时读取一次并在本次射球中保持固定；手动速度滑条不会影响自动。
@@ -74,11 +75,11 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 
 NetworkTables 键：
 
-- 手动：`/SmartDashboard/Scorer/Target Speed (RPS)`、`/SmartDashboard/Scorer/Current Speed (RPS)`、`/SmartDashboard/Scorer/Anti-Jam Enabled`。
+- 手动：`/SmartDashboard/Scorer/Target Speed (RPS)`、`/SmartDashboard/Scorer/Current Speed (RPS)`、`/SmartDashboard/Scorer/Anti-Jam Enabled`；手柄布局选择器为 `/SmartDashboard/Controller Layout`。
 - 自动：`/SmartDashboard/Auto Selector`、`/SmartDashboard/Auto Direction`、`/SmartDashboard/Auto/Drive Distance (m)`、`/SmartDashboard/Auto/Target Speed (RPS)`。
 - 停止：`/SmartDashboard/A-Stop`、`/SmartDashboard/E-Stop`。
 
-手动/自动目标速度、自动距离与防卡开关都通过 NetworkTables 持久化，机器人程序或 roboRIO 重启后恢复上次设置。没有持久化记录时，手动目标为 30 rot/s、自动目标为 45 rot/s、距离为 1.8 m、防卡关闭；自动程序和方向选择器分别以 `None`、`Backward` 为默认项。A-Stop 与 E-Stop 不持久化，启动时默认解除。
+手动/自动目标速度、自动距离、防卡开关与手柄布局选择都通过 NetworkTables 持久化，机器人程序或 roboRIO 重启后恢复上次设置。没有持久化记录时，手动目标为 30 rot/s、自动目标为 45 rot/s、距离为 1.8 m、防卡关闭、手柄布局为 `Xbox`；自动程序和方向选择器分别以 `None`、`Backward` 为默认项。A-Stop 与 E-Stop 不持久化，启动时默认解除。
 
 ## 构建与运行
 
