@@ -8,7 +8,7 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 
 ## 功能
 
-- **差速底盘**：左右 TalonFX 速度闭环，最大线速度 3 m/s、最大转向 1 rot/s；摇杆输入经 SlewRateLimiter 平滑
+- **差速底盘**：左右 TalonFX 速度闭环，最大线速度 3 m/s、最大转向 1 rot/s；摇杆输入经 0.06 死区与 SlewRateLimiter 平滑
 - **自动程序**：Elastic 可选 `None` 或 `Drive + Shoot`；后者按所选方向行驶指定距离（默认后退 1.8 m）后，使用独立的自动飞轮目标速度发射
 - **停止控制**：Elastic 提供自动专用 A-Stop 与全局 E-Stop 软件停止按钮
 - **吸球**：按住 LT / L2，吸球辊向内、送球轮反向转动
@@ -18,7 +18,7 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 
 ## 控制映射
 
-手柄端口为 0，默认 Xbox 布局，可在 Elastic 的 **Controller Layout** 中切换为 PS4；两种布局的功能位置保持一致。
+手柄端口为 0，默认 Xbox 布局，可在 Elastic 的 **Controller Layout** 中切换为 PS4；两种布局的功能位置保持一致。前后与转向摇杆使用 0.06 死区过滤静止漂移，超出死区后连续映射；自动程序不读取手柄摇杆。
 
 | 动作 | Xbox | PS4 |
 | --- | --- | --- |
