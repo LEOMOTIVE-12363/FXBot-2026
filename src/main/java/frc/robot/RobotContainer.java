@@ -1,9 +1,12 @@
 package frc.robot;
 
 import edu.wpi.first.math.filter.SlewRateLimiter;
+import edu.wpi.first.networktables.NetworkTableEntry;
+import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.CommandPS4Controller;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.AutonomousConstants;
@@ -20,18 +23,42 @@ import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Scorer;
 
 public class RobotContainer {
-    private final CommandXboxController driverController =
+    private enum ControllerLayout {
+        XBOX,
+        PS4
+    }
+
+    private final CommandXboxController xboxController =
             new CommandXboxController(OperatorConstants.kDriverControllerPort);
+    private final CommandPS4Controller ps4Controller =
+            new CommandPS4Controller(OperatorConstants.kDriverControllerPort);
     private final Drivetrain drivetrain = new Drivetrain();
     private final Scorer scorer = new Scorer();
     private final AutoRoutines autoRoutines = new AutoRoutines(drivetrain, scorer);
     private final SendableChooser<Command> autoChooser = new SendableChooser<>();
     private final SendableChooser<Double> autoDirectionChooser = new SendableChooser<>();
+    private final SendableChooser<ControllerLayout> controllerLayoutChooser = new SendableChooser<>();
+    private final NetworkTableEntry controllerLayoutSelectionEntry = NetworkTableInstance.getDefault()
+            .getEntry("/SmartDashboard/" + DashboardConstants.kControllerLayoutKey + "/selected");
 
     public RobotContainer() {
+        configureControllerLayout();
         configureDefaultCommands();
         configureBindings();
         configureAutoChoosers();
+    }
+
+    private void configureControllerLayout() {
+        controllerLayoutChooser.setDefaultOption(OperatorConstants.kDefaultControllerLayout,
+                ControllerLayout.XBOX);
+        controllerLayoutChooser.addOption("PS4", ControllerLayout.PS4);
+        SmartDashboard.putData(DashboardConstants.kControllerLayoutKey, controllerLayoutChooser);
+        controllerLayoutSelectionEntry.setDefaultString(OperatorConstants.kDefaultControllerLayout);
+        controllerLayoutSelectionEntry.setPersistent();
+    }
+
+    private boolean isPs4Selected() {
+        return controllerLayoutChooser.getSelected() == ControllerLayout.PS4;
     }
 
     private void configureDefaultCommands() {
@@ -43,22 +70,37 @@ public class RobotContainer {
         drivetrain.setDefaultCommand(
                 new DriveCommand(
                         drivetrain,
-                        () -> velocityLimiter.calculate(-driverController.getLeftY()),
-                        () -> rotationLimiter.calculate(-driverController.getRightX())));
+                        () -> velocityLimiter.calculate(isPs4Selected()
+                                ? -ps4Controller.getLeftY()
+                                : -xboxController.getLeftY()),
+                        () -> rotationLimiter.calculate(isPs4Selected()
+                                ? -ps4Controller.getRightX()
+                                : -xboxController.getRightX())));
     }
 
     private void configureBindings() {
-        Trigger rightTrigger = driverController.rightTrigger(OperatorConstants.kTriggerThreshold);
-        rightTrigger.whileTrue(new ShootCommand(scorer));
-        driverController
-                .leftTrigger(OperatorConstants.kTriggerThreshold)
-                .and(rightTrigger.negate())
-                .whileTrue(new IntakeCommand(scorer));
-        driverController.a().whileTrue(new BrakeCommand(drivetrain));
-        driverController
-                .leftBumper()
-                .and(rightTrigger.negate())
-                .whileTrue(new OuttakeCommand(scorer));
+        Trigger xboxShoot = xboxController.rightTrigger(OperatorConstants.kTriggerThreshold)
+                .and(() -> !isPs4Selected());
+        Trigger ps4Shoot = new Trigger(() -> isPs4Selected()
+                && ps4Controller.getR2Axis() > OperatorConstants.kTriggerThreshold);
+        Trigger shoot = xboxShoot.or(ps4Shoot);
+        shoot.whileTrue(new ShootCommand(scorer));
+
+        Trigger xboxIntake = xboxController.leftTrigger(OperatorConstants.kTriggerThreshold)
+                .and(() -> !isPs4Selected());
+        Trigger ps4Intake = new Trigger(() -> isPs4Selected()
+                && ps4Controller.getL2Axis() > OperatorConstants.kTriggerThreshold);
+        xboxIntake.or(ps4Intake).and(shoot.negate()).whileTrue(new IntakeCommand(scorer));
+
+        Trigger brake = xboxController.a()
+                .and(() -> !isPs4Selected())
+                .or(ps4Controller.cross().and(this::isPs4Selected));
+        brake.whileTrue(new BrakeCommand(drivetrain));
+
+        Trigger outtake = xboxController.leftBumper()
+                .and(() -> !isPs4Selected())
+                .or(ps4Controller.L1().and(this::isPs4Selected));
+        outtake.and(shoot.negate()).whileTrue(new OuttakeCommand(scorer));
     }
 
     private void configureAutoChoosers() {

@@ -2,7 +2,7 @@
 
 > English | [中文](README.md)
 
-FXBot is a 2026 robot designed in-house by FRC 12363 LEOMOTIVE. Its WPILib 2026 robot code controls a differential drivetrain, intake, feeder, and flywheel shooter with an Xbox controller.
+FXBot is a 2026 robot designed in-house by FRC 12363 LEOMOTIVE. Its WPILib 2026 robot code controls a differential drivetrain, intake, feeder, and flywheel shooter with an Xbox or PS4 controller selected in Elastic.
 
 **Mechanical CAD**: [View in Onshape](https://cad.onshape.com/documents/bd5f2cc53581d5e8346058a0/w/76e968024303d50f88e41322/e/9c4f1781ea0f116bea197ff7)
 
@@ -11,23 +11,23 @@ FXBot is a 2026 robot designed in-house by FRC 12363 LEOMOTIVE. Its WPILib 2026 
 - **Differential drivetrain**: closed-loop velocity control on left/right TalonFX motors, 3 m/s max linear speed and 1 rot/s max rotation; joystick inputs are smoothed with SlewRateLimiters
 - **Autonomous routines**: select `None` or `Drive + Shoot` in Elastic; the latter drives the selected direction and distance (1.8 m backward by default), then shoots using an independent autonomous flywheel target
 - **Stop controls**: autonomous-only A-Stop and global E-Stop software buttons in Elastic
-- **Intake**: hold LT to run the intake roller inward and the feeder in reverse
-- **Outtake**: hold LB to reverse the intake roller and feeder
-- **Shooting**: hold RT to start the intake roller and flywheel (30 rot/s default target, adjustable from 0–45 rot/s in Elastic); the feeder only runs once the flywheel is within ±3 rot/s of the target
-- **Brake**: hold A to put both drive motors into StaticBrake
+- **Intake**: hold LT / L2 to run the intake roller inward and the feeder in reverse
+- **Outtake**: hold LB / L1 to reverse the intake roller and feeder
+- **Shooting**: hold RT / R2 to start the intake roller and flywheel (30 rot/s default target, adjustable from 0–45 rot/s in Elastic); the feeder only runs once the flywheel is within ±3 rot/s of the target
+- **Brake**: hold A / Cross to put both drive motors into StaticBrake
 
 ## Controls
 
-Xbox controller layout, port 0.
+The controller uses port 0 and defaults to the Xbox layout. Use **Controller Layout** in Elastic to switch to PS4; equivalent controls retain the same functions in both layouts.
 
-| Input | Action |
-| --- | --- |
-| Left stick Y | Forward / backward |
-| Right stick X | Turn left / right |
-| RT (> 0.1) | Shoot (intake + flywheel, feed once at speed) |
-| LT (> 0.1, RT not pressed) | Intake |
-| LB (RT not pressed) | Outtake |
-| A | Brake |
+| Action | Xbox | PS4 |
+| --- | --- | --- |
+| Forward / backward | Left stick Y | Left stick Y |
+| Turn left / right | Right stick X | Right stick X |
+| Shoot (intake + flywheel, feed once at speed) | RT (> 0.1) | R2 (> 0.1) |
+| Intake (shoot not pressed) | LT (> 0.1) | L2 (> 0.1) |
+| Outtake (shoot not pressed) | LB | L1 |
+| Brake | A | Cross (×) |
 
 ## CAN Map
 
@@ -62,6 +62,7 @@ All widgets are on a single **Control** tab:
 - **A-Stop**: software stop for autonomous mode. It cancels the selected autonomous command and keeps the drivetrain and shooter stopped for the rest of autonomous mode. It resets when autonomous mode is exited or initialized again.
 - **E-Stop**: global software stop. It cancels every command, pauses command scheduling, and keeps all mechanism outputs stopped. Click the button again to release it. Hardware disabling remains handled by the Driver Station.
 - **Auto Selector**: `None` (default) or `Drive + Shoot`.
+- **Controller Layout**: `Xbox` (default) or `PS4`; switches the manual joystick, trigger, and button mappings without changing autonomous routines.
 - **Direction**: `Backward` (default) or `Forward`. The distance slider sets a positive magnitude, and this chooser sets its sign.
 - **Drive Distance**: 0–2.4 m in 0.1 m steps, defaulting to 1.8 m; read when the drive command initializes.
 - **Auto Target Speed**: autonomous-only flywheel target, 0–45 rot/s in 5 rot/s steps, defaulting to 45 rot/s. It is read once when shooting starts and remains fixed for that shot. The manual speed slider does not affect autonomous shooting.
@@ -74,11 +75,11 @@ The distance limit is a conservative initial value. Section 5.4 of the [official
 
 NetworkTables keys:
 
-- Manual: `/SmartDashboard/Scorer/Target Speed (RPS)`, `/SmartDashboard/Scorer/Current Speed (RPS)`, and `/SmartDashboard/Scorer/Anti-Jam Enabled`.
+- Manual: `/SmartDashboard/Scorer/Target Speed (RPS)`, `/SmartDashboard/Scorer/Current Speed (RPS)`, and `/SmartDashboard/Scorer/Anti-Jam Enabled`; the controller layout chooser is `/SmartDashboard/Controller Layout`.
 - Autonomous: `/SmartDashboard/Auto Selector`, `/SmartDashboard/Auto Direction`, `/SmartDashboard/Auto/Drive Distance (m)`, and `/SmartDashboard/Auto/Target Speed (RPS)`.
 - Stop controls: `/SmartDashboard/A-Stop` and `/SmartDashboard/E-Stop`.
 
-The manual and autonomous targets, autonomous distance, and anti-jam switch are persistent NetworkTables settings, so robot-code or roboRIO restarts restore their previous values. Without saved values, the defaults are 30 rot/s manual, 45 rot/s autonomous, 1.8 m, and anti-jam off. The autonomous routine and direction choosers default to `None` and `Backward`, respectively. A-Stop and E-Stop are not persistent and start released.
+The manual and autonomous targets, autonomous distance, anti-jam switch, and controller layout selection are persistent NetworkTables settings, so robot-code or roboRIO restarts restore their previous values. Without saved values, the defaults are 30 rot/s manual, 45 rot/s autonomous, 1.8 m, anti-jam off, and `Xbox` layout. The autonomous routine and direction choosers default to `None` and `Backward`, respectively. A-Stop and E-Stop are not persistent and start released.
 
 ## Build and Run
 

@@ -11,6 +11,7 @@ public final class Constants {
     public static final class OperatorConstants {
         public static final int kDriverControllerPort = 0;
         public static final double kTriggerThreshold = 0.1;
+        public static final String kDefaultControllerLayout = "Xbox";
 
         private OperatorConstants() {}
     }
@@ -88,6 +89,7 @@ public final class Constants {
         public static final int kLayoutServerPort = 5800;
         public static final String kAutoSelectorKey = "Auto Selector";
         public static final String kAutoDirectionKey = "Auto Direction";
+        public static final String kControllerLayoutKey = "Controller Layout";
         public static final String kAutoStopKey = "A-Stop";
         public static final String kEmergencyStopKey = "E-Stop";
 
