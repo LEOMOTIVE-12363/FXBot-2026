@@ -71,6 +71,8 @@ All widgets are on a single **Control** tab:
 - **Zero-target protection**: a 0 rot/s target stops the intake and feeder during shooting. For positive targets, the flywheel must be rotating forward and within tolerance before the feeder starts.
 - **Drive + Shoot**: drives the selected direction and distance, then runs a 2-second shooting window. Driving has an 8-second timeout; after a timeout, the drivetrain stops and shooting still runs.
 
+The current autonomous tuning limits output magnitude to 0.40 and ramps each side from zero at 0.80 output per second, reaching the cap in about 0.50 seconds under sustained full demand to reduce startup current spikes. Actual current draw, travel time, and stopping behavior require on-robot verification.
+
 The distance limit is a conservative initial value. Section 5.4 of the [official 2026 game manual](https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf) places the Hub center 158.6 in from the alliance wall and gives the Hub a 47 in side length. The clear distance from its alliance-facing side to the wall is therefore `(158.6 - 47 / 2) × 0.0254 = 3.43154 m`. Assuming a straight path with no Tower obstruction and a robot front-to-back length of at most 0.9 m leaves 2.53154 m; the dashboard limit is narrowed further to 2.4 m, retaining about 0.13 m of additional margin. Verify the actual robot length, starting placement against the Hub, and driving direction on the real field.
 
 NetworkTables keys:

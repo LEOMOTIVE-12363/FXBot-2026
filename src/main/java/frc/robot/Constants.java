@@ -48,7 +48,8 @@ public final class Constants {
         public static final double kDrivePositionKI = 0.5;
         public static final double kDrivePositionKD = 0.0;
         public static final double kDriveIntegratorRange = 0.3;
-        public static final double kDriveMaxOutput = 0.8;
+        public static final double kDriveMaxOutput = 0.4;
+        public static final double kDriveOutputSlewRatePerSecond = 0.8;
         public static final double kDriveToleranceMeters = 0.02;
         public static final double kDriveSettleVelocityMetersPerSecond = 0.15;
         public static final double kDriveTimeoutSeconds = 8.0;

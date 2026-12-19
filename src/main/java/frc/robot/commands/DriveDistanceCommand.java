@@ -2,6 +2,7 @@ package frc.robot.commands;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Constants.AutonomousConstants;
 import frc.robot.subsystems.Drivetrain;
@@ -18,6 +19,10 @@ public class DriveDistanceCommand extends Command {
             AutonomousConstants.kDrivePositionKP,
             AutonomousConstants.kDrivePositionKI,
             AutonomousConstants.kDrivePositionKD);
+    private final SlewRateLimiter leftOutputLimiter =
+            new SlewRateLimiter(AutonomousConstants.kDriveOutputSlewRatePerSecond);
+    private final SlewRateLimiter rightOutputLimiter =
+            new SlewRateLimiter(AutonomousConstants.kDriveOutputSlewRatePerSecond);
 
     public DriveDistanceCommand(Drivetrain drivetrain, DoubleSupplier distanceSupplier) {
         this.drivetrain = drivetrain;
@@ -46,21 +51,25 @@ public class DriveDistanceCommand extends Command {
         drivetrain.resetEncoders();
         leftPid.reset();
         rightPid.reset();
+        leftOutputLimiter.reset(0.0);
+        rightOutputLimiter.reset(0.0);
         leftPid.setSetpoint(targetDistance);
         rightPid.setSetpoint(targetDistance);
     }
 
     @Override
     public void execute() {
-        double leftOutput = MathUtil.clamp(
+        double leftRequestedOutput = MathUtil.clamp(
                 leftPid.calculate(drivetrain.getLeftPositionMeters()),
                 -AutonomousConstants.kDriveMaxOutput,
                 AutonomousConstants.kDriveMaxOutput);
-        double rightOutput = MathUtil.clamp(
+        double rightRequestedOutput = MathUtil.clamp(
                 rightPid.calculate(drivetrain.getRightPositionMeters()),
                 -AutonomousConstants.kDriveMaxOutput,
                 AutonomousConstants.kDriveMaxOutput);
-        drivetrain.setDutyCycle(leftOutput, rightOutput);
+        drivetrain.setDutyCycle(
+                leftOutputLimiter.calculate(leftRequestedOutput),
+                rightOutputLimiter.calculate(rightRequestedOutput));
     }
 
     @Override
