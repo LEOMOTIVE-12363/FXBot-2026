@@ -11,6 +11,7 @@ public final class Constants {
     public static final class OperatorConstants {
         public static final int kDriverControllerPort = 0;
         public static final double kTriggerThreshold = 0.1;
+        public static final double kDriverDeadband = 0.06;
         public static final String kDefaultControllerLayout = "Xbox";
 
         private OperatorConstants() {}

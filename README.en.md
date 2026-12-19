@@ -8,7 +8,7 @@ FXBot is a 2026 robot designed in-house by FRC 12363 LEOMOTIVE. Its WPILib 2026 
 
 ## Features
 
-- **Differential drivetrain**: closed-loop velocity control on left/right TalonFX motors, 3 m/s max linear speed and 1 rot/s max rotation; joystick inputs are smoothed with SlewRateLimiters
+- **Differential drivetrain**: closed-loop velocity control on left/right TalonFX motors, 3 m/s max linear speed and 1 rot/s max rotation; joystick inputs use a 0.06 deadband and SlewRateLimiters
 - **Autonomous routines**: select `None` or `Drive + Shoot` in Elastic; the latter drives the selected direction and distance (1.8 m backward by default), then shoots using an independent autonomous flywheel target
 - **Stop controls**: autonomous-only A-Stop and global E-Stop software buttons in Elastic
 - **Intake**: hold LT / L2 to run the intake roller inward and the feeder in reverse
@@ -18,7 +18,7 @@ FXBot is a 2026 robot designed in-house by FRC 12363 LEOMOTIVE. Its WPILib 2026 
 
 ## Controls
 
-The controller uses port 0 and defaults to the Xbox layout. Use **Controller Layout** in Elastic to switch to PS4; equivalent controls retain the same functions in both layouts.
+The controller uses port 0 and defaults to the Xbox layout. Use **Controller Layout** in Elastic to switch to PS4; equivalent controls retain the same functions in both layouts. A 0.06 deadband rejects stick drift on throttle and steering, with continuous scaling above the deadband. Autonomous routines do not read joystick inputs.
 
 | Action | Xbox | PS4 |
 | --- | --- | --- |

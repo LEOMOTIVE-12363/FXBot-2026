@@ -1,5 +1,6 @@
 package frc.robot;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.networktables.NetworkTableEntry;
 import edu.wpi.first.networktables.NetworkTableInstance;
@@ -70,12 +71,20 @@ public class RobotContainer {
         drivetrain.setDefaultCommand(
                 new DriveCommand(
                         drivetrain,
-                        () -> velocityLimiter.calculate(isPs4Selected()
-                                ? -ps4Controller.getLeftY()
-                                : -xboxController.getLeftY()),
-                        () -> rotationLimiter.calculate(isPs4Selected()
-                                ? -ps4Controller.getRightX()
-                                : -xboxController.getRightX())));
+                        () -> velocityLimiter.calculate(getVelocityInput()),
+                        () -> rotationLimiter.calculate(getRotationInput())));
+    }
+
+    private double getVelocityInput() {
+        return MathUtil.applyDeadband(
+                isPs4Selected() ? -ps4Controller.getLeftY() : -xboxController.getLeftY(),
+                OperatorConstants.kDriverDeadband);
+    }
+
+    private double getRotationInput() {
+        return MathUtil.applyDeadband(
+                isPs4Selected() ? -ps4Controller.getRightX() : -xboxController.getRightX(),
+                OperatorConstants.kDriverDeadband);
     }
 
     private void configureBindings() {
