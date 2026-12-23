@@ -9,7 +9,7 @@ FXBot is a 2026 robot designed in-house by FRC 12363 LEOMOTIVE. Its WPILib 2026 
 ## Features
 
 - **Differential drivetrain**: closed-loop velocity control on left/right TalonFX motors, 3 m/s max linear speed and 1 rot/s max rotation; joystick inputs use a 0.06 deadband and SlewRateLimiters
-- **Autonomous routines**: select `None` or `Drive + Shoot` in Elastic; the latter drives the selected direction and distance (1.8 m backward by default), then shoots using an independent autonomous flywheel target
+- **Autonomous routines**: select `None`, `Hub Front Shot`, `Hub Corner Shot`, or `Custom` in Elastic; the two Hub presets cover touching-Hub front and corner diagonal starts (fixed 1.0 m forward at 25 rot/s and 1.3 m forward at 26.5 rot/s), while `Custom` freely adjusts direction, distance (1.8 m backward by default), and independent auto target speed
 - **Stop controls**: autonomous-only A-Stop and global E-Stop software buttons in Elastic
 - **Intake**: hold LT / L2 to run the intake roller inward and the feeder in reverse
 - **Outtake**: hold LB / L1 to reverse the intake roller and feeder
@@ -53,7 +53,7 @@ The controller uses port 0 and defaults to the Xbox layout. Use **Controller Lay
 
 ## Elastic Settings
 
-The layout is `src/main/deploy/elastic-layout-1219.json`. Open it in Elastic with **File → Open Layout**. The robot also serves its deploy directory on port 5800, so a connected Elastic instance can use **File → Load Layout From Robot → elastic-layout-1219**.
+The layout is `src/main/deploy/elastic-layout-1223.json`. Open it in Elastic with **File → Open Layout**. The robot also serves its deploy directory on port 5800, so a connected Elastic instance can use **File → Load Layout From Robot → elastic-layout-1223**.
 
 When editing the layout manually, use JSON floating-point values (for example, `128.0`) for widget `x`, `y`, `width`, and `height`, and for slider `min_value` and `max_value`, to match Elastic 2026.1.1 parsing.
 
@@ -61,15 +61,17 @@ All widgets are on a single **Control** tab:
 
 - **A-Stop**: software stop for autonomous mode. It cancels the selected autonomous command and keeps the drivetrain and shooter stopped for the rest of autonomous mode. It resets when autonomous mode is exited or initialized again.
 - **E-Stop**: global software stop. It cancels every command, pauses command scheduling, and keeps all mechanism outputs stopped. Click the button again to release it. Hardware disabling remains handled by the Driver Station.
-- **Auto Selector**: `None` (default) or `Drive + Shoot`.
+- **Auto Selector**: `None` (default), `Hub Front Shot`, `Hub Corner Shot`, or `Custom`.
 - **Controller Layout**: `Xbox` (default) or `PS4`; switches the manual joystick, trigger, and button mappings without changing autonomous routines.
-- **Direction**: `Backward` (default) or `Forward`. The distance slider sets a positive magnitude, and this chooser sets its sign.
-- **Drive Distance**: 0–2.4 m in 0.1 m steps, defaulting to 1.8 m; read when the drive command initializes.
-- **Auto Target Speed**: autonomous-only flywheel target, 0–45 rot/s in 5 rot/s steps, defaulting to 45 rot/s. It is read once when shooting starts and remains fixed for that shot. The manual speed slider does not affect autonomous shooting.
-- **Manual Target Speed**: manual shooting target, 0–45 rot/s in 5 rot/s steps, with a 30 rot/s default; the new target applies when the slider is released.
+- **Direction**: `Backward` (default) or `Forward`; used only by `Custom`. The distance slider sets a positive magnitude and this chooser sets its sign. Both Hub presets drive Forward and ignore this chooser.
+- **Drive Distance**: 0–2.4 m with 0.1 m label spacing (continuous drag value, applied on release), defaulting to 1.8 m; read when the `Custom` drive command initializes. Both Hub presets ignore it.
+- **Auto Target Speed**: `Custom`-only flywheel target, 0–45 rot/s with 5 rot/s label spacing (continuous drag value, applied on release), defaulting to 45 rot/s. It is read once when shooting starts and remains fixed for that shot. The manual speed slider does not affect autonomous shooting, and both Hub presets ignore this slider.
+- **Manual Target Speed**: manual shooting target, 0–45 rot/s (5 rot/s label spacing, continuous drag value, applied on release), with a 30 rot/s default. It never changes any autonomous shooting speed.
 - **Anti-Jam**: off by default on the first run. When enabled, the intake pauses and the feeder reverses until the shooter first reaches its target. Normal shooting then resumes. If the shooter later falls below target, the intake and feeder stop; there is no continuous timed forward/reverse cycle. Manual and autonomous shooting share this switch.
 - **Zero-target protection**: a 0 rot/s target stops the intake and feeder during shooting. For positive targets, the flywheel must be rotating forward and within tolerance before the feeder starts.
-- **Drive + Shoot**: drives the selected direction and distance, then runs a 2-second shooting window. Driving has an 8-second timeout; after a timeout, the drivetrain stops and shooting still runs.
+- **Hub Front Shot**: for starting straight-on and touching the Hub, facing it. Drives fixed `Forward` 1.0 m, then runs a 2-second shooting window at a fixed 25 rot/s. Driving has an 8-second timeout; after a timeout, the drivetrain stops and shooting still runs. Ignores Direction, Drive Distance, Auto Target Speed, and the manual speed slider.
+- **Hub Corner Shot**: for touching the left or right corner of the current align zone (Hub-side zone), placed at a diagonal so the shooter points at the Hub center. Both left and right corners share this one option; autonomous motion is straight-line only with no active turning. Drives fixed `Forward` 1.3 m, then runs a 2-second shooting window at a fixed 26.5 rot/s (same 8-second drive timeout fallback). Also ignores Direction, Drive Distance, Auto Target Speed, and the manual speed slider.
+- **Custom**: freely adjusts autonomous driving and shooting with Direction, Drive Distance, and Auto Target Speed (for example when a fixed preset needs different distance or speed on the field). After reaching the target it runs a 2-second shooting window; driving has an 8-second timeout fallback and shooting still runs afterward. The auto target speed stays independent of the manual speed.
 
 The current autonomous tuning limits output magnitude to 0.40 and ramps each side from zero at 0.80 output per second, reaching the cap in about 0.50 seconds under sustained full demand to reduce startup current spikes. Actual current draw, travel time, and stopping behavior require on-robot verification.
 
@@ -102,7 +104,7 @@ src/main/java/frc/robot/
 ├── Robot.java                 # TimedRobot lifecycle and CommandScheduler
 ├── RobotContainer.java        # Subsystems, default commands, bindings, and autonomous command
 ├── commands/                  # Command logic and subsystem requirements
-│   ├── AutoRoutines.java      # None and Drive + Shoot autonomous routines
+│   ├── AutoRoutines.java      # None, Hub preset, and Custom autonomous routines
 │   ├── BrakeCommand.java      # Drivetrain braking
 │   ├── DriveCommand.java      # Controller-based differential driving
 │   ├── DriveDistanceCommand.java # Encoder-based distance control

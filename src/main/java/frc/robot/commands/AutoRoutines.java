@@ -1,5 +1,6 @@
 package frc.robot.commands;
 
+import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.AutonomousConstants;
@@ -21,7 +22,7 @@ public class AutoRoutines {
         return Commands.none().withName("Auto/None");
     }
 
-    public Command driveAndShoot(DoubleSupplier directionSignSupplier) {
+    public Command customDriveAndShoot(DoubleSupplier directionSignSupplier) {
         DoubleSupplier signedDistanceSupplier = () -> directionSignSupplier.getAsDouble()
                 * drivetrain.getAutoDriveDistanceMeters();
 
@@ -32,6 +33,31 @@ public class AutoRoutines {
                         () -> new ShootCommand(scorer, scorer.getAutoShooterTargetVelocity())
                                 .withTimeout(AutonomousConstants.kShotWindowSeconds),
                         Set.of(scorer)))
-                .withName("Auto/DriveAndShoot");
+                .withName("Auto/Custom");
+    }
+
+    public Command hubFrontShot() {
+        return fixedDriveAndShoot(
+                AutonomousConstants.kHubFrontDriveDistanceMeters,
+                AutonomousConstants.kHubFrontShooterTargetSpeedRps,
+                "Auto/HubFrontShot");
+    }
+
+    public Command hubCornerShot() {
+        return fixedDriveAndShoot(
+                AutonomousConstants.kHubCornerDriveDistanceMeters,
+                AutonomousConstants.kHubCornerShooterTargetSpeedRps,
+                "Auto/HubCornerShot");
+    }
+
+    private Command fixedDriveAndShoot(
+            double forwardDistanceMeters, double shooterTargetRps, String name) {
+        double signedDistanceMeters = AutonomousConstants.kForwardDirectionSign * forwardDistanceMeters;
+        return Commands.sequence(
+                new DriveDistanceCommand(drivetrain, () -> signedDistanceMeters)
+                        .withTimeout(AutonomousConstants.kDriveTimeoutSeconds),
+                new ShootCommand(scorer, Units.RotationsPerSecond.of(shooterTargetRps))
+                        .withTimeout(AutonomousConstants.kShotWindowSeconds))
+                .withName(name);
     }
 }

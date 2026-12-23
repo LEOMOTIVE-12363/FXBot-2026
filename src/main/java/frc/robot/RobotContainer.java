@@ -119,8 +119,10 @@ public class RobotContainer {
         SmartDashboard.putData(DashboardConstants.kAutoDirectionKey, autoDirectionChooser);
 
         autoChooser.setDefaultOption("None", autoRoutines.none());
+        autoChooser.addOption("Hub Front Shot", autoRoutines.hubFrontShot());
+        autoChooser.addOption("Hub Corner Shot", autoRoutines.hubCornerShot());
         autoChooser.addOption(
-                "Drive + Shoot", autoRoutines.driveAndShoot(this::getAutoDirectionSign));
+                "Custom", autoRoutines.customDriveAndShoot(this::getAutoDirectionSign));
         SmartDashboard.putData(DashboardConstants.kAutoSelectorKey, autoChooser);
     }
 

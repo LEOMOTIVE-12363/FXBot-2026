@@ -9,7 +9,7 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 ## 功能
 
 - **差速底盘**：左右 TalonFX 速度闭环，最大线速度 3 m/s、最大转向 1 rot/s；摇杆输入经 0.06 死区与 SlewRateLimiter 平滑
-- **自动程序**：Elastic 可选 `None` 或 `Drive + Shoot`；后者按所选方向行驶指定距离（默认后退 1.8 m）后，使用独立的自动飞轮目标速度发射
+- **自动程序**：Elastic 可选 `None`、`Hub Front Shot`、`Hub Corner Shot` 或 `Custom`；两个 Hub 预设对应贴 Hub 正面与贴角斜射站位（固定前进 1.0 m / 25 rot/s、前进 1.3 m / 26.5 rot/s），`Custom` 可按所选方向、距离（默认后退 1.8 m）和独立自动转速自由调参发射
 - **停止控制**：Elastic 提供自动专用 A-Stop 与全局 E-Stop 软件停止按钮
 - **吸球**：按住 LT / L2，吸球辊向内、送球轮反向转动
 - **吐球**：按住 LB / L1，吸球辊与送球轮反向吐出
@@ -53,7 +53,7 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 
 ## Elastic 设置
 
-布局文件为 `src/main/deploy/elastic-layout-1219.json`。在 Elastic 中选择 **File → Open Layout** 打开该文件；机器人程序也通过 5800 端口提供部署目录，可在连接机器人后选择 **File → Load Layout From Robot → elastic-layout-1219**。
+布局文件为 `src/main/deploy/elastic-layout-1223.json`。在 Elastic 中选择 **File → Open Layout** 打开该文件；机器人程序也通过 5800 端口提供部署目录，可在连接机器人后选择 **File → Load Layout From Robot → elastic-layout-1223**。
 
 手工编辑布局时，控件的 `x`、`y`、`width`、`height` 以及滑条的 `min_value`、`max_value` 必须使用 JSON 浮点数（例如 `128.0`），以兼容 Elastic 2026.1.1 的解析方式。
 
@@ -61,15 +61,17 @@ FXBot 是 FRC 12363 LEOMOTIVE 自主设计的 2026 机器人，控制代码基�
 
 - **A-Stop**：自动阶段软件停止按钮。触发后取消本次自动命令，并在整个自动阶段持续停止底盘和射球机构；离开自动或重新初始化自动时复位。
 - **E-Stop**：全局软件停止按钮。触发后取消所有命令、停止命令调度并持续停止全部机构输出；再次点击解除。Driver Station 的硬件禁用仍由 Driver Station 自身执行。
-- **Auto Selector**：`None`（默认）或 `Drive + Shoot`。
+- **Auto Selector**：`None`（默认）、`Hub Front Shot`、`Hub Corner Shot` 或 `Custom`。
 - **Controller Layout**：`Xbox`（默认）或 `PS4`；切换手动驾驶的摇杆、扳机与按钮映射，不影响自动程序。
-- **Direction**：`Backward`（默认）或 `Forward`；距离滑条设置正数米数，方向选择决定行驶符号。
-- **Drive Distance**：0–2.4 m，步进 0.1 m，默认 1.8 m，在自动行驶命令初始化时读取。
-- **Auto Target Speed**：自动射球专用目标速度，0–45 rot/s，步进 5 rot/s，默认 45 rot/s。开始射球时读取一次并在本次射球中保持固定；手动速度滑条不会影响自动。
-- **Manual Target Speed**：手动射球目标速度，0–45 rot/s，步进 5 rot/s，默认 30 rot/s，松开滑条后生效。
+- **Direction**：`Backward`（默认）或 `Forward`；仅供 `Custom` 使用，距离滑条设置正数米数，方向选择决定其行驶符号，两个 Hub 预设固定前进、不读取此项。
+- **Drive Distance**：0–2.4 m，刻度标签间隔 0.1 m，拖动连续取值、松开生效，默认 1.8 m；在 `Custom` 行驶命令初始化时读取，两个 Hub 预设不读取此项。
+- **Auto Target Speed**：`Custom` 专用自动射球目标速度，0–45 rot/s，刻度标签间隔 5 rot/s，拖动连续取值、松开生效，默认 45 rot/s。开始射球时读取一次并在本次射球中保持固定；手动速度滑条不会影响自动，两个 Hub 预设也不读取此项。
+- **Manual Target Speed**：手动射球目标速度，0–45 rot/s（刻度标签间隔 5 rot/s，拖动连续取值、松开生效），默认 30 rot/s；不影响任何自动射球转速。
 - **Anti-Jam**：防卡开关，首次运行时默认关闭。开启后，射球首次到速前暂停吸球并反向送球；到速后恢复正常射球。之后若飞轮掉速，则停止吸球和送球，不会持续定时正反转。手动与自动射球共用此开关。
 - **零目标保护**：目标为 0 rot/s 时，射球命令停止吸球和送球；正目标下，飞轮必须实际正向转动并进入容差才会开始送球。
-- **Drive + Shoot**：按所选方向和距离行驶，到位后执行 2 秒射球窗口；行驶有 8 秒超时兜底，超时停止行驶后继续射球。
+- **Hub Front Shot**：机器人正对 Hub、贴着 Hub 摆放时使用。固定 `Forward` 前进 1.0 m，随后以固定 25 rot/s 执行 2 秒射球窗口；行驶有 8 秒超时兜底，超时停止行驶后继续射球。不读取 Direction、Drive Distance、Auto Target Speed 或手动转速滑条。
+- **Hub Corner Shot**：机器人贴着当前 align zone（Hub 侧区域）左边的角或右边的角、斜向摆放使 shooter 对准 Hub 中心时使用；左右两角共用同一选项，自动阶段只做直线行驶、不主动转向。固定 `Forward` 前进 1.3 m，随后以固定 26.5 rot/s 执行 2 秒射球窗口（8 秒行驶超时兜底同上）。同样不读取 Direction、Drive Distance、Auto Target Speed 或手动转速滑条。
+- **Custom**：按所选 Direction、Drive Distance 和 Auto Target Speed 自由调参行驶与射球（例如预设不准时临时改用其他距离或转速）。到位后执行 2 秒射球窗口；行驶有 8 秒超时兜底，超时停止行驶后继续射球。自动目标转速与手动转速保持分离。
 
 自动行驶的当前调试初值为最大输出幅值 0.40，左右输出分别以 0.80/秒从 0 缓升；持续满需求时约 0.50 秒达到限幅，用于减小起步电流冲击。实际电流、到位时间与终点表现待实车确认。
 
@@ -102,7 +104,7 @@ src/main/java/frc/robot/
 ├── Robot.java                 # TimedRobot 生命周期与 CommandScheduler
 ├── RobotContainer.java        # 子系统、默认命令、手柄绑定与自动命令
 ├── commands/                  # 命令逻辑与子系统资源要求
-│   ├── AutoRoutines.java      # None 与 Drive + Shoot 自动例程
+│   ├── AutoRoutines.java      # None、Hub 站位预设与 Custom 自动例程
 │   ├── BrakeCommand.java      # 底盘刹车
 │   ├── DriveCommand.java      # 手柄差速驾驶
 │   ├── DriveDistanceCommand.java # 编码器距离闭环
