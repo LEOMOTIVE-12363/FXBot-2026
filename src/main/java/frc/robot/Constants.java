@@ -44,6 +44,11 @@ public final class Constants {
         public static final double kBackwardDirectionSign = -1.0;
         public static final double kForwardDirectionSign = 1.0;
 
+        public static final double kHubFrontDriveDistanceMeters = 1.0;
+        public static final double kHubFrontShooterTargetSpeedRps = 25.0;
+        public static final double kHubCornerDriveDistanceMeters = 1.3;
+        public static final double kHubCornerShooterTargetSpeedRps = 26.5;
+
         public static final double kDrivePositionKP = 1.5;
         public static final double kDrivePositionKI = 0.5;
         public static final double kDrivePositionKD = 0.0;
